@@ -23,7 +23,7 @@ input = {
 --     numlock_by_default = true,
 --
 --     -- Increase sensitivity for mouse/trackpad (default: 0).
-     sensitivity = 0.01,
+     sensitivity = -1,
 --
 --     -- Turn off mouse acceleration (default: adaptive).
 --     accel_profile = "flat",
@@ -51,6 +51,9 @@ input = {
 --     },
 },
 })
+
+hl.device({ name = "logitech-g305-1", sensitivity = -1 })
+hl.device({ name = "byte-x-kb616-dongle-mouse", sensitivity = -1 })
 
 -- Ignore the touchpad's three-finger tap. It is a middle click, which pastes
 -- the last selected text in most apps. Limited to the touchpad, so a mouse's

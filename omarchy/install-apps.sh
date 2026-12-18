@@ -2,5 +2,6 @@
 set -euo pipefail
 
 omarchy install browser firefox
+yay -S --needed openscreen
 omarchy default browser firefox
 yay -S --needed happ-desktop-bin
