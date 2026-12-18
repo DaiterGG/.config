@@ -52,7 +52,7 @@ def handle_openwindow(data):
         (item for item in clients if item.get("address", "").lower() == address),
         None,
     )
-    if client is None:
+    if client is None or client.get("floating") is not False:
         return
 
     workspace_ids = [
