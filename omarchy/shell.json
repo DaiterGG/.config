@@ -63,7 +63,8 @@
           "pinned": []
         },
         {
-          "id": "ilyazar.btop"
+          "id": "ilyazar.btop",
+          "iconStyle": "CPU"
         },
         {
           "id": "omarchy.camera"
