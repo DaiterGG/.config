@@ -1,0 +1,8 @@
+/*
+!/.gitignore
+!/hypr/
+!/omarchy/
+/hypr/*
+!/hypr/input.lua
+/omarchy/*
+!/omarchy/install-apps.sh
