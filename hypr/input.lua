@@ -5,7 +5,7 @@
 -- See https://wiki.hypr.land/Configuring/Basics/Variables/#input
 hl.config({
 input = {
-     kb_layout = "us,real-prog-dvorak",
+     kb_layout = "real-prog-dvorak,us",
      kb_variant = ",",
      kb_options = "omarchy:shift_caps_compose,grp:alts_toggle",
 --     -- Use multiple keyboard layouts and switch between them with Left Alt + Right Alt.
