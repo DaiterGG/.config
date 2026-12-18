@@ -126,6 +126,10 @@
     "lock": 300,
     "screensaver": 150
   },
-  "plugins": [],
+  "plugins": [
+    {
+      "id": "org.lsong.window-switcher"
+    }
+  ],
   "version": 1
 }
