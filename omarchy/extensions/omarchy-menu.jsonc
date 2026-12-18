@@ -30,7 +30,7 @@
   // "system.about": {"icon":"","label":"About","action":"omarchy-launch-or-focus-tui \"zsh -c 'fastfetch; read -k 1'\""},
   "dotfiles-push": {
     "icon": "",
-    "label": "Push config to GitHub",
+    "label": "Sync .config",
     "action": "omarchy-launch-or-focus-tui --app-id=org.omarchy.config-sync bash \"$HOME/.config/omarchy/push-config.sh\"",
     "description": "Commit and push selected dotfiles"
   }
