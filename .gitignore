@@ -4,6 +4,11 @@
 !/omarchy/
 /hypr/*
 !/hypr/input.lua
+!/xkb/
+/xkb/*
+!/xkb/symbols/
+/xkb/symbols/*
+!/xkb/symbols/real-prog-dvorak
 /omarchy/*
 !/omarchy/install-apps.sh
 !/omarchy/push-config.sh
