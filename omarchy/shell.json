@@ -1,0 +1,131 @@
+{
+  "bar": {
+    "background": "opaque",
+    "id": "user1.bar",
+    "layout": {
+      "center": [],
+      "centerBegin": [
+        {
+          "id": "user1.indicators"
+        },
+        {
+          "format": "ddd d MMM h:mm AP",
+          "formatAlt": "d MMMM 'W'ww yyyy",
+          "id": "user1.clock",
+          "verticalFormat": "HH\nmm\nMMM\ndd"
+        }
+      ],
+      "centerEnd": [
+        {
+          "id": "user1.system-update"
+        },
+        {
+          "cities": [
+            {
+              "name": "GMT+8",
+              "zone": "Etc/GMT+8"
+            },
+            {
+              "name": "New York",
+              "zone": "America/New_York"
+            },
+            {
+              "name": "London",
+              "zone": "Europe/London"
+            },
+            {
+              "name": "Dubai",
+              "zone": "Asia/Dubai"
+            },
+            {
+              "name": "Tokyo",
+              "zone": "Asia/Tokyo"
+            }
+          ],
+          "id": "user1.elsewhen"
+        },
+        {
+          "id": "user1.weather"
+        }
+      ],
+      "left": [
+        {
+          "id": "user1.menu"
+        },
+        {
+          "id": "omarchy.workspaces"
+        }
+      ],
+      "right": [
+        {
+          "hidden": [],
+          "id": "omarchy.tray",
+          "pinned": []
+        },
+        {
+          "id": "omarchy.camera"
+        },
+        {
+          "id": "omarchy.keyboard-layout"
+        },
+        {
+          "id": "omarchy.agents"
+        },
+        {
+          "id": "omarchy.bluetooth"
+        },
+        {
+          "id": "omarchy.mv7plus"
+        },
+        {
+          "id": "omarchy.audio"
+        },
+        {
+          "id": "omarchy.network"
+        },
+        {
+          "id": "omarchy.monitor"
+        },
+        {
+          "id": "omarchy.power"
+        },
+        {
+          "id": "user1.new-workspace"
+        }
+      ],
+      "tray": [
+        {
+          "id": "superwhisper.panel"
+        }
+      ]
+    },
+    "position": "left"
+  },
+  "cloneSourceRestores": [
+    "user1.menu"
+  ],
+  "disabledPlugins": [
+    "omarchy.menu"
+  ],
+  "dock": {
+    "background": "auto",
+    "pinned": [
+      "folio",
+      "firefox",
+      "omarchy-terminal",
+      "omarchy-agent",
+      "omacalc",
+      "omawrite",
+      "cliamp",
+      "Game Vibes"
+    ],
+    "position": "bottom",
+    "visibility": "off"
+  },
+  "idle": {
+    "lock": 300,
+    "screensaver": 150
+  },
+  "plugins": [],
+  "version": 1
+}
