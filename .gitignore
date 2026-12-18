@@ -6,3 +6,7 @@
 !/hypr/input.lua
 /omarchy/*
 !/omarchy/install-apps.sh
+!/omarchy/push-config.sh
+!/omarchy/extensions/
+/omarchy/extensions/*
+!/omarchy/extensions/omarchy-menu.jsonc
