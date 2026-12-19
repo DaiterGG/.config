@@ -1,0 +1,6 @@
+[Unit]
+Description=Reconnect WH-CH710N headphones when in range
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/omarchy/scripts/bluetooth-headphones-connect.sh
