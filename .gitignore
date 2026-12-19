@@ -15,3 +15,8 @@
 !/omarchy/extensions/
 /omarchy/extensions/*
 !/omarchy/extensions/omarchy-menu.jsonc
+!/omarchy/hooks/
+/omarchy/hooks/*
+!/omarchy/hooks/theme-set.d/
+/omarchy/hooks/theme-set.d/*
+!/omarchy/hooks/theme-set.d/remove-miasma-omarchy-wallpaper

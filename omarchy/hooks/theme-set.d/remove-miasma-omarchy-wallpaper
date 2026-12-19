@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Remove the stock "omarchy" branding wallpaper from the Miasma theme.
+# User customization: keeps it from reappearing when the theme is re-applied.
+if [[ "${1:-}" == "miasma" ]]; then
+  target="$HOME/.local/state/omarchy/current/theme/backgrounds/omarchy.webp"
+  current_bg="$(readlink -f "$HOME/.local/state/omarchy/current/background" 2>/dev/null || true)"
+  if [[ -f "$target" ]]; then
+    rm -f "$target"
+    if [[ "$current_bg" == "$target" ]]; then
+      omarchy theme bg next >/dev/null 2>&1 || true
+    fi
+  fi
+fi
