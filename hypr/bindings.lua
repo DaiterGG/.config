@@ -40,8 +40,8 @@ o.bind("MOD3 + code:11", "Russian layout", "hyprctl switchxkblayout all 1")
 o.bind("MOD3 + code:12", "QWERTY layout", "hyprctl switchxkblayout all 2")
 
 local show_taskbar = hl.dsp.exec_cmd("bash -c 'omarchy toggle bar off; sleep 2; omarchy toggle bar on'")
-hl.bind("Super_L", show_taskbar, { release = true, description = "Show taskbar" })
-hl.bind("Super_R", show_taskbar, { release = true, description = "Show taskbar" })
+hl.bind("Super_L", show_taskbar, { release = true, non_consuming = true, description = "Show taskbar" })
+hl.bind("Super_R", show_taskbar, { release = true, non_consuming = true, description = "Show taskbar" })
 
 -- Change an existing binding. o.rebind takes the same arguments as o.bind.
 -- This example replaces the default file manager with Flea.
