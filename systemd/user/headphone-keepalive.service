@@ -1,0 +1,12 @@
+[Unit]
+Description=Very quiet headphone keepalive tone
+After=pipewire-pulse.service
+Wants=pipewire-pulse.service
+
+[Service]
+ExecStart=/usr/bin/bash %h/.config/omarchy/scripts/headphone-keepalive.sh
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target
