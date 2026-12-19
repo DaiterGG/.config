@@ -7,6 +7,12 @@ set -u
 # Hard-coded Bluetooth address of the WH-CH710N.
 MAC="30:53:C1:0E:38:2B"
 
+# Super+Space can pause reconnects for a minute.
+pause_file="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/bluetooth-headphones-pause-until"
+if [[ -f "$pause_file" ]] && (( $(<"$pause_file") > $(date +%s) )); then
+  exit 0
+fi
+
 info="$(bluetoothctl info "$MAC" 2>/dev/null)" || exit 0
 
 # Already connected - nothing to do.
