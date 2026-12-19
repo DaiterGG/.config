@@ -1,0 +1,13 @@
+[Unit]
+Description=Watch WH-CH710N volume changes for disconnect gesture
+Wants=pipewire-pulse.service
+After=pipewire-pulse.service
+
+[Service]
+Type=simple
+ExecStart=%h/.config/omarchy/scripts/bluetooth-headphones-volume-watch.sh
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=default.target
