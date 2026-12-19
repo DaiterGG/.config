@@ -8,4 +8,5 @@ yay -S --needed happ-desktop-bin
 omarchy pkg add discord
 omarchy pkg add dolphin
 omarchy pkg add telegram-desktop
+omarchy pkg add spotify
 omarchy pkg add wine
