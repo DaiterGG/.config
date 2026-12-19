@@ -52,11 +52,8 @@ hl.bind("Super_R", show_taskbar, { release = true, non_consuming = true, descrip
 
 o.rebind("SUPER + SPACE", "Omarchy menu", { menu = "root" })
 
--- Headset gesture: volume up and down within 500 ms disconnects it.
-local headset_volume = {
-  device = { inclusive = true, list = { "wh-ch710n-(avrcp)" } },
-  locked = true,
-}
+-- Volume up and down within 500 ms disconnects the headphones.
+local headset_volume = { locked = true }
 o.bind("XF86AudioRaiseVolume", "Headset: volume up + down disconnect", "/home/user1/.config/omarchy/scripts/bluetooth-headphones-volume-gesture.sh up", headset_volume)
 o.bind("XF86AudioLowerVolume", "Headset: volume up + down disconnect", "/home/user1/.config/omarchy/scripts/bluetooth-headphones-volume-gesture.sh down", headset_volume)
 
