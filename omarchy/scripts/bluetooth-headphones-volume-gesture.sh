@@ -24,7 +24,7 @@ if [[ -f "$last_press" ]]; then
 fi
 
 if [[ "$last_key" != "$key" && "$last_time" =~ ^[0-9]+$ ]] &&
-  (( now >= last_time && now - last_time <= 100 )); then
+  (( now >= last_time && now - last_time <= 500 )); then
   : > "$last_press"
   flock -u 9
   exec 9>&-

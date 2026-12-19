@@ -52,7 +52,7 @@ hl.bind("Super_R", show_taskbar, { release = true, non_consuming = true, descrip
 
 o.rebind("SUPER + SPACE", "Omarchy menu", { menu = "root" })
 
--- Headset gesture: volume up and down within 100 ms disconnects it.
+-- Headset gesture: volume up and down within 500 ms disconnects it.
 local headset_volume = {
   device = { inclusive = true, list = { "wh-ch710n-(avrcp)" } },
   locked = true,
