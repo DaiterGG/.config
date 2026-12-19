@@ -10,6 +10,7 @@ omarchy pkg add dolphin
 omarchy pkg add telegram-desktop
 omarchy pkg add spotify
 omarchy pkg add wine
+omarchy pkg add dotnet-sdk mono mono-msbuild
 
 # Push-to-unmute from the Logitech G305 mouse 5 button.
 # Discord should use Voice Activity; ptt-mic gates the default PipeWire source.
