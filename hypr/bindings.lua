@@ -54,7 +54,7 @@ o.rebind("SUPER + SPACE", "Omarchy menu", { menu = "root" })
 
 -- Discord push-to-talk (Wayland global shortcut). Change the key to your
 -- preferred PTT key; this bind makes the portal shortcut "approved" on Hyprland.
-o.bind("CTRL + SHIFT + D", "Discord push-to-talk", hl.dsp.global("discord:discord-push-to-talk"))
+o.bind("T", "Discord push-to-talk", hl.dsp.global("discord:discord-push-to-talk"))
 
 -- Headset gesture: three pause/play presses in one second disconnect the
 -- WH-CH710N and pause auto-reconnect. Only its AVRCP input device counts.
