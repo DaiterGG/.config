@@ -33,5 +33,11 @@
     "label": "Sync .config",
     "action": "omarchy-launch-or-focus-tui --app-id=org.omarchy.config-sync bash \"$HOME/.config/omarchy/push-config.sh\"",
     "description": "Commit and push selected dotfiles"
+  },
+  "disconnect-headphones": {
+    "icon": "󰂯",
+    "label": "Disconnect headphones",
+    "action": "$HOME/.config/omarchy/scripts/bluetooth-headphones-pause.sh",
+    "description": "Pause headphone auto-reconnect for one minute"
   }
 }

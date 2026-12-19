@@ -50,9 +50,7 @@ hl.bind("Super_R", show_taskbar, { release = true, non_consuming = true, descrip
 -- Disable a default binding without replacing it.
 -- hl.unbind("SUPER + SHIFT + B")
 
--- Super+Space was "Omarchy menu"; now disconnect the headphones and pause
--- auto-reconnect for one minute.
-o.rebind("SUPER + SPACE", "Disconnect headphones, pause reconnect 1 min", "/home/user1/.config/omarchy/scripts/bluetooth-headphones-pause.sh")
+o.rebind("SUPER + SPACE", "Omarchy menu", { menu = "root" })
 
 -- Logitech MX Keys examples:
 -- o.bind("SUPER + H", nil, "voxtype record toggle")
