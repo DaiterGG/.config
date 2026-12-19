@@ -12,6 +12,7 @@ omarchy pkg add spotify
 omarchy pkg add wine
 
 # Push-to-unmute from the Logitech G305 mouse 5 button.
+# Discord should use Voice Activity; ptt-mic gates the default PipeWire source.
 omarchy pkg add python-evdev
 ptt_mic_dir="$HOME/.local/src/ptt-mic"
 if [ ! -d "$ptt_mic_dir/.git" ]; then
