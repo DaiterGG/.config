@@ -69,7 +69,7 @@ pactl subscribe | while IFS= read -r event; do
   last_volume=$volume
 
   if [[ -n "$last_direction" && "$direction" != "$last_direction" ]] &&
-    (( now >= last_change_ms && now - last_change_ms <= 500 )); then
+    (( now >= last_change_ms && now - last_change_ms <= 100 )); then
     last_direction=
     last_change_ms=0
     /home/user1/.config/omarchy/scripts/bluetooth-headphones-pause.sh
