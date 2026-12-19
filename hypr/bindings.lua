@@ -52,18 +52,18 @@ local qwerty_shortcuts = {
   [57] = "N", [58] = "M", [59] = "comma", [60] = "period", [61] = "slash",
 }
 
-local function send_shortcut_once(mods, key)
+local function send_shortcut_once(mods, code)
   return function()
-    hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = key, state = "down" }))
+    hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = "code:" .. code, state = "down" }))
     hl.timer(function()
-      hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = key, state = "up" }))
+      hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = "code:" .. code, state = "up" }))
     end, { timeout = 50, type = "oneshot" })
   end
 end
 
 for code, key in pairs(qwerty_shortcuts) do
-  o.bind("MOD3 + code:" .. code, "Caps: Ctrl+" .. key, send_shortcut_once("CTRL", key))
-  o.bind("MOD3 + SHIFT + code:" .. code, "Caps+Shift: Ctrl+Shift+" .. key, send_shortcut_once("CTRL SHIFT", key))
+  o.bind("MOD3 + code:" .. code, "Caps: Ctrl+" .. key, send_shortcut_once("CTRL", code))
+  o.bind("MOD3 + SHIFT + code:" .. code, "Caps+Shift: Ctrl+Shift+" .. key, send_shortcut_once("CTRL SHIFT", code))
 end
 
 local show_taskbar = hl.dsp.exec_cmd("bash -c 'omarchy toggle bar off; sleep 2; omarchy toggle bar on'")
