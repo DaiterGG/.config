@@ -39,6 +39,33 @@ o.bind("MOD3 + code:10", "Dvorak layout", "hyprctl switchxkblayout all 0")
 o.bind("MOD3 + code:11", "Russian layout", "hyprctl switchxkblayout all 1")
 o.bind("MOD3 + code:12", "QWERTY layout", "hyprctl switchxkblayout all 2")
 
+-- Use physical QWERTY positions so this layer is independent of the active layout.
+local qwerty_shortcuts = {
+  [24] = "Q", [25] = "W", [26] = "E", [27] = "R", [28] = "T",
+  [29] = "Y", [30] = "U", [31] = "I", [32] = "O", [33] = "P",
+  [34] = "bracketleft", [35] = "bracketright",
+  [38] = "A", [39] = "S", [40] = "D", [41] = "F", [42] = "G",
+  [43] = "H", [44] = "J", [45] = "K", [46] = "L",
+  [47] = "semicolon", [48] = "apostrophe",
+  [49] = "grave", [20] = "minus", [21] = "equal", [51] = "backslash",
+  [52] = "Z", [53] = "X", [54] = "C", [55] = "V", [56] = "B",
+  [57] = "N", [58] = "M", [59] = "comma", [60] = "period", [61] = "slash",
+}
+
+local function send_shortcut_once(mods, key)
+  return function()
+    hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = key, state = "down" }))
+    hl.timer(function()
+      hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = key, state = "up" }))
+    end, { timeout = 50, type = "oneshot" })
+  end
+end
+
+for code, key in pairs(qwerty_shortcuts) do
+  o.bind("MOD3 + code:" .. code, "Caps: Ctrl+" .. key, send_shortcut_once("CTRL", key))
+  o.bind("MOD3 + SHIFT + code:" .. code, "Caps+Shift: Ctrl+Shift+" .. key, send_shortcut_once("CTRL SHIFT", key))
+end
+
 local show_taskbar = hl.dsp.exec_cmd("bash -c 'omarchy toggle bar off; sleep 2; omarchy toggle bar on'")
 hl.bind("Super_L", show_taskbar, { release = true, non_consuming = true, description = "Show taskbar" })
 hl.bind("Super_R", show_taskbar, { release = true, non_consuming = true, description = "Show taskbar" })
