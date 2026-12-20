@@ -39,5 +39,13 @@
     "label": "Disconnect headphones",
     "action": "$HOME/.config/omarchy/scripts/bluetooth-headphones-pause.sh",
     "description": "Pause headphone auto-reconnect for one minute"
+  },
+  "trigger.toggle.zapret": {
+    "icon": "󰖟",
+    "label": "Zapret",
+    "aliases": ["zapret", "Discord YouTube"],
+    "action": "$HOME/.config/omarchy/scripts/zapret-toggle.sh",
+    "checked": "systemctl is-active --quiet zapret_discord_youtube.service",
+    "description": "Toggle the Discord and YouTube traffic service"
   }
 }
