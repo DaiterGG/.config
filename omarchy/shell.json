@@ -6,8 +6,7 @@
       "center": [],
       "centerBegin": [
         {
-          "id": "user1.indicators",
-          "alwaysShow": true
+          "id": "user1.indicators"
         },
         {
           "format": "ddd d MMM h:mm AP",
