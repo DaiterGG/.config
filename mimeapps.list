@@ -1,0 +1,20 @@
+[Default Applications]
+text/html=firefox.desktop
+x-scheme-handler/http=firefox.desktop
+x-scheme-handler/https=firefox.desktop
+x-scheme-handler/about=firefox.desktop
+x-scheme-handler/unknown=firefox.desktop
+x-scheme-handler/superwhisper=superwhisper-url.desktop
+x-scheme-handler/unityhub=unityhub.desktop
+x-scheme-handler/chrome=userapp-Firefox-SBZO03.desktop
+application/x-extension-htm=userapp-Firefox-SBZO03.desktop
+application/x-extension-html=userapp-Firefox-SBZO03.desktop
+application/x-extension-shtml=userapp-Firefox-SBZO03.desktop
+application/xhtml+xml=userapp-Firefox-SBZO03.desktop
+application/x-extension-xhtml=userapp-Firefox-SBZO03.desktop
+application/x-extension-xht=userapp-Firefox-SBZO03.desktop
+
+[Added Associations]
+x-scheme-handler/http=userapp-Firefox-SBZO03.desktop;
+x-scheme-handler/https=userapp-Firefox-SBZO03.desktop;
+x-scheme-handler/chrome=userapp-Firefox-SBZO03.desktop;
