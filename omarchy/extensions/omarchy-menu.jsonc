@@ -52,7 +52,7 @@
     "icon": "󰖟",
     "label": "Choose Zapret scenario",
     "aliases": ["zapret scenario", "zapret strategy"],
-    "action": "omarchy-launch-or-focus-tui --app-id=org.omarchy.zapret-strategy bash \"$HOME/.config/omarchy/scripts/zapret-select-strategy.sh\"",
+    "action": "uwsm-app -p OOMPolicy=continue -- ghostty --class=org.omarchy.zapret-strategy --working-directory=\"$HOME\" -e bash \"$HOME/.config/omarchy/scripts/zapret-select-strategy.sh\"",
     "description": "Pick and apply a traffic strategy"
   }
 }
