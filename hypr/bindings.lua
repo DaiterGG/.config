@@ -52,11 +52,12 @@ local qwerty_shortcuts = {
   [57] = "N", [58] = "M", [59] = "comma", [60] = "period", [61] = "slash",
 }
 
-local function send_shortcut_once(mods, code)
+local function send_shortcut_once(mods, key)
+  local key_name = type(key) == "number" and "code:" .. key or key
   return function()
-    hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = "code:" .. code, state = "down" }))
+    hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = key_name, state = "down" }))
     hl.timer(function()
-      hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = "code:" .. code, state = "up" }))
+      hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = key_name, state = "up" }))
     end, { timeout = 50, type = "oneshot" })
   end
 end
@@ -64,7 +65,7 @@ end
 local function close_window_or_ghostty_tab()
   local window = hl.get_active_window()
   if window and (window.class or ""):lower() == "com.mitchellh.ghostty" then
-    send_shortcut_once("CTRL SHIFT", 25)()
+    send_shortcut_once("CTRL SHIFT", "F12")()
   else
     hl.dispatch(hl.dsp.window.close())
   end
