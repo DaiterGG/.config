@@ -78,6 +78,8 @@ hl.bind("Super_R", show_taskbar, { release = true, non_consuming = true, descrip
 -- hl.unbind("SUPER + SHIFT + B")
 
 o.rebind("SUPER + SPACE", "Omarchy menu", { menu = "root" })
+-- Blank the laptop panel on lid close without locking or suspending.
+o.rebind("switch:on:Lid Switch", nil, [[hyprctl dispatch "hl.dsp.dpms({ action = 'disable', monitor = '$(omarchy-hyprland-monitor-laptop)' })"]], { locked = true })
 
 -- Discord push-to-talk (Wayland global shortcut). Change the key to your
 -- preferred PTT key; this bind makes the portal shortcut "approved" on Hyprland.
@@ -91,6 +93,8 @@ local headset_pause = {
 }
 o.bind("XF86AudioPause", "Headset: 3 presses disconnect", "/home/user1/.config/omarchy/scripts/bluetooth-headphones-pause-gesture.sh", headset_pause)
 o.bind("XF86AudioPlay", "Headset: 3 presses disconnect", "/home/user1/.config/omarchy/scripts/bluetooth-headphones-pause-gesture.sh", headset_pause)
+
+o.rebind("SUPER + SHIFT + T", "Activity", "ghostty --gtk-single-instance=false --class=org.omarchy.btop -e btop")
 
 -- Logitech MX Keys examples:
 -- o.bind("SUPER + H", nil, "voxtype record toggle")
