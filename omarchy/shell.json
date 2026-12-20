@@ -9,10 +9,10 @@
           "id": "user1.indicators"
         },
         {
+          "id": "user1.clock",
           "format": "ddd d MMM h:mm AP",
           "formatAlt": "d MMMM 'W'ww yyyy",
-          "id": "user1.clock",
-          "verticalFormat": "HH\nmm\nMMM\ndd"
+          "verticalFormat": "dd\nMMM\n'W'ww\n''yy"
         }
       ],
       "centerEnd": [
