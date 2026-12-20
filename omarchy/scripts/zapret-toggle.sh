@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-service=zapret_discord_youtube.service
+service=zapret-rust.service
 if systemctl is-active --quiet "$service"; then
   action=stop
 else

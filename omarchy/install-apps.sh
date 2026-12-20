@@ -35,15 +35,24 @@ sudo udevadm settle
 systemctl --user daemon-reload
 systemctl --user enable --now ptt-mic.service
 
-# Install zapret-discord-youtube and enable its system service at boot.
-zapret_dir="/opt/zapret-discord-youtube-linux"
-if [ ! -x "$zapret_dir/service.sh" ]; then
-  sudo git clone --depth 1 https://github.com/Sergeydigl3/zapret-discord-youtube-linux.git "$zapret_dir"
+# Install Zapret Rust and enable its system service at boot.
+zapret_dir="/opt/zapret-rust"
+zapret_bin="$zapret_dir/zapret-rust"
+zapret_asset="$(mktemp)"
+trap 'rm -f "$zapret_asset"' EXIT
+curl -fL --retry 2 \
+  https://github.com/Sergeydigl3/zapret-discord-youtube-rust/releases/download/zapret-rust-v2.3.0/zapret-rust-linux-x86_64 \
+  -o "$zapret_asset"
+echo "56a20e2875d837c73023441675c81828929b009ee38d9b9747db491c7d7c1791  $zapret_asset" | sha256sum --check
+sudo install -d -m 0755 "$zapret_dir"
+sudo install -m 0755 "$zapret_asset" "$zapret_bin"
+sudo "$zapret_bin" --download-defaults
+if ! sudo test -f /var/cache/zapret/conf.env; then
+  sudo "$zapret_bin" --set-interface any --set-strategy general.bat \
+    --set-gamefilter-tcp off --set-gamefilter-udp off --set-backend nftables
 fi
-if [ ! -x "$zapret_dir/nfqws" ] || [ ! -d "$zapret_dir/zapret-latest" ]; then
-  (cd "$zapret_dir" && sudo ./service.sh download-deps --default)
+legacy_zapret_dir="/opt/zapret-discord-youtube-linux"
+if [ -x "$legacy_zapret_dir/service.sh" ]; then
+  (cd "$legacy_zapret_dir" && sudo ./service.sh service remove)
 fi
-if [ ! -f "$zapret_dir/conf.env" ]; then
-  (cd "$zapret_dir" && sudo ./service.sh config set general.bat any -n)
-fi
-(cd "$zapret_dir" && sudo ./service.sh service install)
+sudo "$zapret_bin" --service-install

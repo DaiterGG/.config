@@ -45,14 +45,14 @@
     "label": "Zapret",
     "aliases": ["zapret", "Discord YouTube"],
     "action": "$HOME/.config/omarchy/scripts/zapret-toggle.sh",
-    "checked": "systemctl is-active --quiet zapret_discord_youtube.service",
-    "description": "Toggle the Discord and YouTube traffic service"
+    "checked": "systemctl is-active --quiet zapret-rust.service",
+    "description": "Toggle the Zapret Rust background service"
   },
   "trigger.zapret-scenario": {
     "icon": "󰖟",
-    "label": "Choose Zapret scenario",
+    "label": "Open Zapret TUI",
     "aliases": ["zapret scenario", "zapret strategy"],
-    "action": "uwsm-app -p OOMPolicy=continue -- ghostty --class=org.omarchy.zapret-strategy --working-directory=\"$HOME\" -e bash \"$HOME/.config/omarchy/scripts/zapret-select-strategy.sh\"",
-    "description": "Pick and apply a traffic strategy"
+    "action": "uwsm-app -p OOMPolicy=continue -- ghostty --class=org.omarchy.zapret-rust --working-directory=\"$HOME\" -e /opt/zapret-rust/zapret-rust",
+    "description": "Choose a strategy and manage Zapret in its built-in menu"
   }
 }
