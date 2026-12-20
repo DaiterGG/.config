@@ -34,3 +34,16 @@ sudo udevadm trigger --action=change --subsystem-match=input
 sudo udevadm settle
 systemctl --user daemon-reload
 systemctl --user enable --now ptt-mic.service
+
+# Install zapret-discord-youtube and enable its system service at boot.
+zapret_dir="/opt/zapret-discord-youtube-linux"
+if [ ! -x "$zapret_dir/service.sh" ]; then
+  sudo git clone --depth 1 https://github.com/Sergeydigl3/zapret-discord-youtube-linux.git "$zapret_dir"
+fi
+if [ ! -x "$zapret_dir/nfqws" ] || [ ! -d "$zapret_dir/zapret-latest" ]; then
+  (cd "$zapret_dir" && sudo ./service.sh download-deps --default)
+fi
+if [ ! -f "$zapret_dir/conf.env" ]; then
+  (cd "$zapret_dir" && sudo ./service.sh config set general.bat any -n)
+fi
+(cd "$zapret_dir" && sudo ./service.sh service install)
