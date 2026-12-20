@@ -54,6 +54,7 @@ input = {
 
 hl.device({ name = "logitech-g305-1", sensitivity = -1 })
 hl.device({ name = "byte-x-kb616-dongle-mouse", sensitivity = -1 })
+hl.device({ name = "alpsps/2-alps-dualpoint-stick", enabled = false })
 
 -- Ignore the touchpad's three-finger tap. It is a middle click, which pastes
 -- the last selected text in most apps. Limited to the touchpad, so a mouse's
