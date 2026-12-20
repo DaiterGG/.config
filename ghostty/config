@@ -23,6 +23,7 @@ shell-integration-features = no-cursor,ssh-env
 
 # Keyboard bindings
 keybind = alt+f1=close_surface
+keybind = alt+f4=close_tab:this
 keybind = ctrl+tab=next_tab
 keybind = ctrl+shift+tab=previous_tab
 keybind = shift+insert=paste_from_clipboard

@@ -61,6 +61,18 @@ local function send_shortcut_once(mods, code)
   end
 end
 
+local function close_window_or_ghostty_tab()
+  local window = hl.get_active_window()
+  if window and (window.class or ""):lower() == "com.mitchellh.ghostty" then
+    send_shortcut_once("CTRL SHIFT", 25)()
+  else
+    hl.dispatch(hl.dsp.window.close())
+  end
+end
+
+o.rebind("SUPER + W", "Close tab/window", close_window_or_ghostty_tab)
+o.rebind("SUPER + Q", "Close tab/window", close_window_or_ghostty_tab)
+
 for code, key in pairs(qwerty_shortcuts) do
   o.bind("MOD3 + code:" .. code, "Caps: Ctrl+" .. key, send_shortcut_once("CTRL", code))
   o.bind("MOD3 + SHIFT + code:" .. code, "Caps+Shift: Ctrl+Shift+" .. key, send_shortcut_once("CTRL SHIFT", code))
