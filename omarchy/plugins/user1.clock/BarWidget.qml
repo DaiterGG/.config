@@ -220,7 +220,7 @@ BarWidget {
       width: button.width
       height: Style.spaceReal(2)
 
-      Row {
+      Column {
         anchors.centerIn: parent
         spacing: Style.spaceReal(2)
 
