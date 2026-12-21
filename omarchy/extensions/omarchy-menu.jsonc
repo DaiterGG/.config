@@ -34,6 +34,13 @@
     "action": "xdg-terminal-exec --dir=\"$HOME/.config\" bash \"$HOME/.config/omarchy/push-config.sh\"",
     "description": "Push committed dotfiles"
   },
+  "syncthing": {
+    "icon": "󰑐",
+    "label": "Syncthing",
+    "action": "systemctl --user start syncthing.service && xdg-open http://127.0.0.1:8384",
+    "checked": "systemctl --user is-active --quiet syncthing.service",
+    "description": "Start syncing and open the local web UI"
+  },
   "sudo-btop": {
     "icon": "󰍛",
     "label": "btop (sudo)",
