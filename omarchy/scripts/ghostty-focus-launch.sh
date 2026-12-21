@@ -2,7 +2,36 @@
 set -euo pipefail
 
 window_address=""
-ghostty +new-tab --gtk-single-instance=true "$@"
+working_directory=""
+
+for arg in "$@"; do
+  case "$arg" in
+    --working-directory=*)
+      working_directory=${arg#*=}
+      ;;
+  esac
+done
+
+if [[ $working_directory == file://* ]]; then
+  working_directory=${working_directory#file://}
+elif [[ $working_directory == /* ]]; then
+  working_directory=$working_directory
+fi
+
+working_directory=$(python3 - "$working_directory" <<'PY'
+import sys
+from urllib.parse import unquote
+
+print(unquote(sys.argv[1]))
+PY
+)
+
+if [[ -n $working_directory && -d $working_directory ]]; then
+  ghostty +new-tab --gtk-single-instance=true \
+    -e bash -c 'cd -- "$1" && exec bash' bash "$working_directory"
+else
+  ghostty +new-tab --gtk-single-instance=true
+fi
 sleep 0.2
 
 window_address=$(hyprctl -j clients | jq -r '
