@@ -15,6 +15,14 @@ BarWidget {
   readonly property string configuredFormat: vertical
     ? setting("verticalFormat", "HH\n—\nmm")
     : setting("format", "dddd HH:mm")
+  readonly property string configuredAltFormat: vertical
+    ? setting("verticalFormatAlt", "dd\nMMM\n'W'ww\n''yy")
+    : setting("formatAlt", "d MMMM 'W'ww yyyy")
+
+  readonly property var formatRing: Model.clockFormatRing(configuredFormat, configuredAltFormat, Model.clockFormats(vertical))
+
+  // What the bar shows is what shell.json stores, so a cycled format is the
+  // format from then on rather than something that reverts on restart.
   readonly property string activeFormat: configuredFormat
 
   // A seconds label needs the clock to tick sixty times as often, and a
@@ -46,6 +54,22 @@ BarWidget {
   function resync() {
     clock.resync()
     if (panelLoader.item && panelLoader.item.resync) panelLoader.item.resync()
+  }
+
+  function cycleFormat() {
+    var current = String(configuredFormat)
+    var next = Model.nextClockFormat(formatRing, current)
+    if (next === "" || next === current) return
+
+    var entry = { id: root.moduleName }
+    for (var key in root.settings) if (key !== "id") entry[key] = root.settings[key]
+    entry[vertical ? "verticalFormat" : "format"] = next
+
+    // Applied locally first so the label changes on the click itself; the
+    // shell.json write comes back through the bar as the same value.
+    root.settings = entry
+    if (root.bar && root.bar.shell && typeof root.bar.shell.updateEntryInline === "function")
+      root.bar.shell.updateEntryInline(root.moduleName, entry)
   }
 
   // Day and month names follow the Omarchy language, not the system locale,
@@ -135,6 +159,7 @@ BarWidget {
 
     function refresh(): void { root.broadcast("refresh") }
     function resync(): void { root.broadcast("resync") }
+    function cycleFormat(): void { root.cycleFormat() }
     function toggleWeekStart(): void { root.toggleWeekStart() }
     function open(): void { root.open() }
     function close(): void { root.close() }
@@ -195,7 +220,7 @@ BarWidget {
       width: button.width
       height: Style.spaceReal(2)
 
-      Column {
+      Row {
         anchors.centerIn: parent
         spacing: Style.spaceReal(2)
 
