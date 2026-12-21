@@ -78,6 +78,7 @@
     "action": "uwsm-app -p OOMPolicy=continue -- ghostty --class=org.omarchy.zapret-rust --working-directory=\"$HOME\" -e /opt/zapret-rust/zapret-rust",
     "description": "Choose a strategy and manage Zapret in its built-in menu"
   },
+  "system": {"parent": "root"},
   "system.about": {"parent": "root"},
   "system.screensaver": {"parent": "root"},
   "system.lock": {"parent": "root"},
