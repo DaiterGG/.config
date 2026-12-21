@@ -10,9 +10,9 @@
         },
         {
           "id": "user1.clock",
-          "format": "hh:mm MMM dd",
+          "format": "ddd d MMM h:mm AP",
           "formatAlt": "d MMMM 'W'ww yyyy",
-          "verticalFormat": "hh\n\nmm\nMMM\ndd"
+          "verticalFormat": "dd\nMMM\n'W'ww\n''yy"
         }
       ],
       "centerEnd": [
