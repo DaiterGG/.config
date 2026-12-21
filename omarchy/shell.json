@@ -12,7 +12,7 @@
           "id": "user1.clock",
           "format": "hh:mm MMM dd",
           "formatAlt": "d MMMM 'W'ww yyyy",
-          "verticalFormat": "hh\n—\nmm\nMMM\ndd"
+          "verticalFormat": "hh\n\nmm\nMMM\ndd"
         }
       ],
       "centerEnd": [
