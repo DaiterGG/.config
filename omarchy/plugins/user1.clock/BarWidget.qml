@@ -39,7 +39,7 @@ BarWidget {
 
   function verticalLineHeight(index) {
     if (index === verticalSeparatorIndex && verticalLines[index] === "")
-      return Style.spaceReal(6)
+      return Style.spaceReal(2)
     return index >= 2 ? Style.bar.iconSlot * 0.6 : Style.bar.iconSlot
   }
 
