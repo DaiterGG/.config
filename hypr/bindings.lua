@@ -79,9 +79,10 @@ for code, key in pairs(qwerty_shortcuts) do
   o.bind("MOD3 + SHIFT + code:" .. code, "Caps+Shift: Ctrl+Shift+" .. key, send_shortcut_once("CTRL SHIFT", code))
 end
 
-local show_taskbar = hl.dsp.exec_cmd("bash -c 'omarchy toggle bar off; sleep 2; omarchy toggle bar on'")
-hl.bind("Super_L", show_taskbar, { release = true, non_consuming = true, description = "Show taskbar" })
-hl.bind("Super_R", show_taskbar, { release = true, non_consuming = true, description = "Show taskbar" })
+local show_taskbar = [[bash -c 'omarchy toggle bar off; sleep 2; omarchy toggle bar on']]
+local show_menu = hl.dsp.global("omarchy:menu.root")
+hl.bind("Super_L", show_menu, { release = true, non_consuming = true, description = "Omarchy menu" })
+hl.bind("Super_R", show_menu, { release = true, non_consuming = true, description = "Omarchy menu" })
 
 -- Change an existing binding. o.rebind takes the same arguments as o.bind.
 -- This example replaces the default file manager with Flea.
@@ -90,7 +91,7 @@ hl.bind("Super_R", show_taskbar, { release = true, non_consuming = true, descrip
 -- Disable a default binding without replacing it.
 -- hl.unbind("SUPER + SHIFT + B")
 
-o.rebind("SUPER + SPACE", "Omarchy menu", { menu = "root" })
+o.rebind("SUPER + SPACE", "Show taskbar", show_taskbar)
 -- Blank the laptop panel on lid close without locking or suspending.
 o.rebind("switch:on:Lid Switch", nil, [[hyprctl dispatch "hl.dsp.dpms({ action = 'disable', monitor = '$(omarchy-hyprland-monitor-laptop)' })"]], { locked = true })
 
