@@ -31,8 +31,8 @@
   "dotfiles-push": {
     "icon": "",
     "label": "Sync .config",
-    "action": "omarchy-launch-or-focus-tui --app-id=org.omarchy.config-sync bash \"$HOME/.config/omarchy/push-config.sh\"",
-    "description": "Commit and push selected dotfiles"
+    "action": "xdg-terminal-exec --dir=\"$HOME/.config\" bash \"$HOME/.config/omarchy/push-config.sh\"",
+    "description": "Push committed dotfiles"
   },
   "disconnect-headphones": {
     "icon": "󰂯",

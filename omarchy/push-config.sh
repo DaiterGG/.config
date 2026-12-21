@@ -13,15 +13,5 @@ finish() {
 }
 trap finish EXIT
 
-repo="$HOME/.config"
-
-git -C "$repo" add -A
-
-if git -C "$repo" diff --cached --quiet; then
-  printf 'No config changes to push.\n'
-  exit 0
-fi
-
-git -C "$repo" commit -m "Update dotfiles"
-git -C "$repo" push
+git -C "$HOME/.config" push
 printf 'Dotfiles pushed to GitHub.\n'
