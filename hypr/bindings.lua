@@ -75,14 +75,14 @@ o.rebind("SUPER + W", "Close tab/window", close_window_or_ghostty_tab)
 o.rebind("SUPER + Q", "Close tab/window", close_window_or_ghostty_tab)
 
 for code, key in pairs(qwerty_shortcuts) do
-  o.bind("MOD3 + code:" .. code, "Caps: Ctrl+" .. key, send_shortcut_once("CTRL", code))
-  o.bind("MOD3 + SHIFT + code:" .. code, "Caps+Shift: Ctrl+Shift+" .. key, send_shortcut_once("CTRL SHIFT", code))
+  o.bind("MOD3 + code:" .. code, "Caps: Ctrl+" .. key, send_shortcut_once("CTRL", key))
+  o.bind("MOD3 + SHIFT + code:" .. code, "Caps+Shift: Ctrl+Shift+" .. key, send_shortcut_once("CTRL SHIFT", key))
 end
 
 local show_taskbar = [[bash -c 'omarchy toggle bar off; sleep 2; omarchy toggle bar on']]
 local show_menu = hl.dsp.global("omarchy:menu.root")
-hl.bind("code:133", show_menu, { release = true, non_consuming = true, description = "Omarchy menu" })
-hl.bind("code:134", show_menu, { release = true, non_consuming = true, description = "Omarchy menu" })
+hl.bind("code:133", show_menu, { release = true, ignore_mods = true, non_consuming = true, description = "Omarchy menu" })
+hl.bind("code:134", show_menu, { release = true, ignore_mods = true, non_consuming = true, description = "Omarchy menu" })
 
 -- Change an existing binding. o.rebind takes the same arguments as o.bind.
 -- This example replaces the default file manager with Flea.
