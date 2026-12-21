@@ -38,7 +38,15 @@ BarWidget {
   }
 
   function verticalLineHeight(index) {
+    if (index === verticalSeparatorIndex && verticalLines[index] === "")
+      return Style.spaceReal(6)
     return index >= 2 ? Style.bar.iconSlot * 0.6 : Style.bar.iconSlot
+  }
+
+  function verticalLineOffset(index) {
+    var offset = 0
+    for (var i = 0; i < index; i++) offset += verticalLineHeight(i)
+    return offset
   }
 
   function refresh() {
@@ -216,7 +224,8 @@ BarWidget {
     Item {
       id: separator
       visible: root.vertical && root.verticalSeparatorIndex > 0
-      y: root.verticalSeparatorIndex * Style.bar.iconSlot - height / 2
+      y: root.verticalLineOffset(root.verticalSeparatorIndex)
+        + root.verticalLineHeight(root.verticalSeparatorIndex) / 2 - height / 2
       width: button.width
       height: Style.spaceReal(2)
 
