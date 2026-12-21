@@ -34,6 +34,12 @@
     "action": "xdg-terminal-exec --dir=\"$HOME/.config\" bash \"$HOME/.config/omarchy/push-config.sh\"",
     "description": "Push committed dotfiles"
   },
+  "sudo-btop": {
+    "icon": "󰍛",
+    "label": "btop (sudo)",
+    "action": "xdg-terminal-exec sudo btop",
+    "description": "Run btop with elevated privileges"
+  },
   "disconnect-headphones": {
     "icon": "󰂯",
     "label": "Disconnect headphones",
