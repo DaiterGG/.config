@@ -7,6 +7,9 @@ import sys
 import time
 
 WORKSPACE_BLOCK_SIZE = 10
+COMBINE_STATE_PATH = os.path.expanduser(
+    "~/.local/state/omarchy/firefox-ghostty-combine.json"
+)
 
 # Apps that get a preferred workspace slot (1-based within the monitor's block)
 # when no other window of the same class is currently open.
@@ -84,6 +87,174 @@ def client_address(client):
     if address and not address.startswith("0x"):
         address = f"0x{address}"
     return address
+
+
+def load_combine_state():
+    try:
+        with open(COMBINE_STATE_PATH, encoding="utf-8") as state_file:
+            state = json.load(state_file)
+    except FileNotFoundError:
+        return None
+
+    if not isinstance(state, dict) or not isinstance(state.get("windows"), dict):
+        raise ValueError(f"Invalid combine state in {COMBINE_STATE_PATH}")
+    return state
+
+
+def save_combine_state(state):
+    os.makedirs(os.path.dirname(COMBINE_STATE_PATH), exist_ok=True)
+    temporary_path = f"{COMBINE_STATE_PATH}.{os.getpid()}.tmp"
+    with open(temporary_path, "w", encoding="utf-8") as state_file:
+        json.dump(state, state_file)
+    os.replace(temporary_path, COMBINE_STATE_PATH)
+
+
+def window_monitor(client, workspace_monitors, monitors):
+    monitor_id = str(client.get("monitor"))
+    monitor = next(
+        (item for item in monitors if str(item.get("id")) == monitor_id),
+        None,
+    )
+    if monitor is not None:
+        return monitor
+
+    monitor_name = workspace_monitors.get(client_workspace_id(client))
+    return next(
+        (item for item in monitors if item.get("name") == monitor_name),
+        None,
+    )
+
+
+def save_window_snapshot(state, client, workspace_id):
+    address = client_address(client)
+    if address in state["windows"]:
+        return
+
+    state["windows"][address] = {
+        "workspace": workspace_id,
+        "floating": client.get("floating") is True,
+        "at": client.get("at", [0, 0]),
+        "size": client.get("size", [0, 0]),
+    }
+
+
+def set_window_floating(address, floating):
+    dispatch(
+        f'hl.dsp.window.float({{ action = "{"on" if floating else "off"}", '
+        f'window = "address:{address}" }})'
+    )
+
+
+def set_window_geometry(address, x, y, width, height):
+    window = f'"address:{address}"'
+    dispatch(
+        f"hl.dsp.window.resize({{ x = {width}, y = {height}, "
+        f"relative = false, window = {window} }})"
+    )
+    dispatch(
+        f"hl.dsp.window.move({{ x = {x}, y = {y}, "
+        f"relative = false, window = {window} }})"
+    )
+
+
+def apply_combined_geometry(client, monitor):
+    address = client_address(client)
+    scale = float(monitor.get("scale", 1) or 1)
+    width = int(monitor["width"] / scale)
+    height = int(monitor["height"] / scale)
+    x = int(monitor.get("x", 0))
+    y = int(monitor.get("y", 0))
+
+    if client_class(client) in {"com.mitchellh.ghostty", "ghostty"}:
+        set_window_geometry(address, x, y, width, height)
+    else:
+        left_gap = round(width * 0.05)
+        set_window_geometry(address, x + left_gap, y, width - left_gap, height)
+
+
+def enable_combine():
+    clients = hyprctl_json("clients")
+    workspaces = hyprctl_json("workspaces")
+    monitors = hyprctl_json("monitors")
+    workspace_monitors = monitor_by_workspace(workspaces)
+    workspace_blocks = monitor_workspace_blocks()
+    active_workspace = hyprctl_json("activeworkspace")
+    state = {
+        "active_workspace": int(active_workspace.get("id", 0)),
+        "windows": {},
+    }
+    managed = []
+
+    for client in clients:
+        slot = PREFERRED_SLOTS.get(client_class(client))
+        if slot is None:
+            continue
+
+        monitor = window_monitor(client, workspace_monitors, monitors)
+        if monitor is None:
+            continue
+        workspace_id = client_workspace_id(client)
+        block = block_for_monitor(monitor["name"], workspace_id, workspace_blocks)
+        home_workspace = workspace_id_for_slot(block, slot)
+        if workspace_id != home_workspace:
+            continue
+
+        save_window_snapshot(state, client, home_workspace)
+        managed.append((slot, client, monitor, workspace_id_for_slot(block, 1)))
+
+    save_combine_state(state)
+
+    for _, client, _, target in sorted(managed, key=lambda item: item[0]):
+        move_client_to_workspace(client_address(client), target, follow=False)
+        set_window_floating(client_address(client), True)
+
+    for _, client, monitor, _ in sorted(managed, key=lambda item: item[0]):
+        apply_combined_geometry(client, monitor)
+
+    if managed:
+        target = next(
+            (target for slot, _, _, target in managed if slot == 2),
+            managed[0][3],
+        )
+        dispatch(f'hl.dsp.focus({{ workspace = "{target}" }})')
+        firefox = next(
+            (client for slot, client, _, _ in managed if slot == 2),
+            managed[0][1],
+        )
+        dispatch(f'hl.dsp.focus({{ window = "address:{client_address(firefox)}" }})')
+
+
+def disable_combine(state):
+    clients = {
+        client_address(client): client
+        for client in hyprctl_json("clients")
+        if client_address(client)
+    }
+
+    for address, snapshot in state["windows"].items():
+        if address not in clients:
+            continue
+
+        move_client_to_workspace(address, int(snapshot["workspace"]), follow=False)
+        floating = snapshot.get("floating") is True
+        set_window_floating(address, floating)
+        if floating:
+            x, y = snapshot.get("at", [0, 0])
+            width, height = snapshot.get("size", [0, 0])
+            set_window_geometry(address, int(x), int(y), int(width), int(height))
+
+    active_workspace = int(state.get("active_workspace", 0))
+    if active_workspace > 0:
+        dispatch(f'hl.dsp.focus({{ workspace = "{active_workspace}" }})')
+    os.unlink(COMBINE_STATE_PATH)
+
+
+def toggle_combine():
+    state = load_combine_state()
+    if state is None:
+        enable_combine()
+    else:
+        disable_combine(state)
 
 
 def pinned_workspace_ids(clients, workspace_blocks, workspace_monitors):
@@ -168,15 +339,15 @@ def handle_openwindow(data):
         (item for item in clients if (item.get("address") or "").lower() == address),
         None,
     )
-    if client is None or client.get("floating") is not False:
+    if client is None:
         return
 
     workspaces = hyprctl_json("workspaces")
     workspace_monitors = monitor_by_workspace(workspaces)
     workspace_id = client_workspace_id(client)
     monitor_name = workspace_monitors.get(workspace_id)
+    monitors = hyprctl_json("monitors")
     if not monitor_name:
-        monitors = hyprctl_json("monitors")
         monitor = next(
             (item for item in monitors if str(item.get("id")) == str(client.get("monitor"))),
             None,
@@ -192,17 +363,43 @@ def handle_openwindow(data):
     workspace_blocks = monitor_workspace_blocks()
     block = block_for_monitor(monitor_name, workspace_id, workspace_blocks)
     pinned = pinned_workspace_ids(clients, workspace_blocks, workspace_monitors)
+    combine_state = load_combine_state()
+    combining = combine_state is not None
+    app_class = client_class(client)
+    if client.get("floating") is not False and not (
+        combining and app_class in PREFERRED_SLOTS
+    ):
+        return
 
-    slot = PREFERRED_SLOTS.get(client_class(client))
+    slot = PREFERRED_SLOTS.get(app_class)
     if slot is not None:
         others = [
             item
             for item in clients
             if (item.get("address") or "").lower() != address
-            and client_class(item) == client_class(client)
+            and client_class(item) == app_class
         ]
+        if others and client.get("floating") is not False:
+            return
         if not others:
-            target = workspace_id_for_slot(block, slot)
+            home_workspace = workspace_id_for_slot(block, slot)
+            target = workspace_id_for_slot(block, 1) if combining else home_workspace
+            if combining:
+                save_window_snapshot(combine_state, client, home_workspace)
+                save_combine_state(combine_state)
+                move_client_to_workspace(address, target, follow=False)
+                set_window_floating(address, True)
+                monitor = next(
+                    (item for item in monitors if item.get("name") == monitor_name),
+                    None,
+                )
+                if monitor is None:
+                    raise RuntimeError(f"Could not find monitor {monitor_name!r}")
+                apply_combined_geometry(client, monitor)
+                dispatch(f'hl.dsp.focus({{ workspace = "{target}" }})')
+                dispatch(f'hl.dsp.focus({{ window = "address:{address}" }})')
+                return
+
             clients_by_workspace = {}
             for item in clients:
                 if (item.get("address") or "").lower() == address:
@@ -348,6 +545,12 @@ def socket_path():
 
 
 def main():
+    if sys.argv[1:] == ["toggle-combine"]:
+        toggle_combine()
+        return
+    if sys.argv[1:]:
+        raise SystemExit("Usage: new-window-workspaces.py [toggle-combine]")
+
     path = socket_path()
     while True:
         try:
