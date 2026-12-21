@@ -464,7 +464,7 @@ function searchScore(items, entry, query) {
   return score * 10000000 + depthFor(items, entry.id) * 100000 + (opensMenu ? 0 : 50000) + entry.order
 }
 
-function displayRow(items, itemOrder, checkedResults, disabledResults, entry, detail, score, section) {
+function displayRow(items, itemOrder, checkedResults, disabledResults, entry, detail, score) {
   var target = entry.kind === "link" ? entry.target : entry.id
   return {
     itemId: entry.id,
@@ -481,9 +481,15 @@ function displayRow(items, itemOrder, checkedResults, disabledResults, entry, de
     childCount: (entry.kind === "menu" || entry.kind === "link") ? childCount(items, itemOrder, target) : 0,
     action: entry.action || "",
     provider: entry.provider || "",
-    score: score || 0,
-    section: section || ""
+    score: score || 0
   }
+}
+
+function sortSearchRows(rows) {
+  return rows.slice().sort(function(a, b) {
+    if (a.score !== b.score) return a.score - b.score
+    return a.path.localeCompare(b.path)
+  })
 }
 
 // Commands a `checked:` expression reads a value out of. Every sibling row
@@ -828,6 +834,7 @@ if (typeof module !== "undefined") {
     toggleDmenuSelection: toggleDmenuSelection,
     parseKeybindingsRecords: parseKeybindingsRecords,
     displayRow: displayRow,
+    sortSearchRows: sortSearchRows,
     applyTranslations: applyTranslations
   }
 }
