@@ -55,9 +55,24 @@ local qwerty_shortcuts = {
 local function send_shortcut_once(mods, key)
   local key_name = type(key) == "number" and "code:" .. key or key
   return function()
+    local previous_layout
+    local devices = io.popen("hyprctl devices")
+    if devices then
+      for line in devices:lines() do
+        previous_layout = line:match("active layout index:%s*(%d+)")
+        if previous_layout then
+          break
+        end
+      end
+      devices:close()
+    end
+    previous_layout = previous_layout or "0"
+
+    os.execute("hyprctl switchxkblayout all 2")
     hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = key_name, state = "down" }))
     hl.timer(function()
       hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = key_name, state = "up" }))
+      os.execute("hyprctl switchxkblayout all " .. previous_layout)
     end, { timeout = 50, type = "oneshot" })
   end
 end
@@ -75,14 +90,14 @@ o.rebind("SUPER + W", "Close tab/window", close_window_or_ghostty_tab)
 o.rebind("SUPER + Q", "Close tab/window", close_window_or_ghostty_tab)
 
 for code, key in pairs(qwerty_shortcuts) do
-  o.bind("MOD3 + code:" .. code, "Caps: Ctrl+" .. key, send_shortcut_once("CTRL", code))
-  o.bind("MOD3 + SHIFT + code:" .. code, "Caps+Shift: Ctrl+Shift+" .. key, send_shortcut_once("CTRL SHIFT", code))
+  o.bind("MOD3 + code:" .. code, "Caps: Ctrl+" .. key, send_shortcut_once("CTRL", key))
+  o.bind("MOD3 + SHIFT + code:" .. code, "Caps+Shift: Ctrl+Shift+" .. key, send_shortcut_once("CTRL SHIFT", key))
 end
 
 local show_taskbar = [[bash -c 'omarchy toggle bar off; sleep 2; omarchy toggle bar on']]
 local show_menu = hl.dsp.global("omarchy:menu.root")
-hl.bind("Super_L", show_menu, { release = true, non_consuming = true, description = "Omarchy menu" })
-hl.bind("Super_R", show_menu, { release = true, non_consuming = true, description = "Omarchy menu" })
+hl.bind("Super_L", show_menu, { release = true, ignore_mods = true, non_consuming = true, description = "Omarchy menu" })
+hl.bind("Super_R", show_menu, { release = true, ignore_mods = true, non_consuming = true, description = "Omarchy menu" })
 
 -- Change an existing binding. o.rebind takes the same arguments as o.bind.
 -- This example replaces the default file manager with Flea.
