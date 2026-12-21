@@ -10,6 +10,7 @@ omarchy pkg add dolphin
 omarchy pkg add ark 7zip unzip
 omarchy pkg add telegram-desktop
 omarchy pkg add spotify
+omarchy pkg add strawberry
 omarchy pkg add wine
 omarchy pkg add dotnet-sdk mono mono-msbuild
 yay -S --needed unityhub
