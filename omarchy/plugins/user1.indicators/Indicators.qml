@@ -299,9 +299,11 @@ BarWidget {
 
     Item {
       readonly property real inactiveLength: inactiveVerticalBlock.implicitHeight
+      readonly property real reservedInactiveHeight: root.fixedAtStart ? 0 : inactiveVerticalBlock.implicitHeight
+      readonly property real revealedInactiveHeight: root.revealInactiveIndicators ? inactiveVerticalBlock.implicitHeight : 0
 
       implicitWidth: Math.max(activeVerticalBlock.implicitWidth, inactiveVerticalBlock.implicitWidth, root.barSize)
-      implicitHeight: activeVerticalBlock.implicitHeight + inactiveVerticalBlock.implicitHeight
+      implicitHeight: activeVerticalBlock.implicitHeight + Math.max(reservedInactiveHeight, revealedInactiveHeight)
       width: implicitWidth
       height: implicitHeight
 
@@ -328,7 +330,7 @@ BarWidget {
 
       ActiveIndicatorBlock {
         id: activeVerticalBlock
-        y: root.fixedAtStart ? 0 : inactiveVerticalArea.height
+        y: root.fixedAtStart ? 0 : reservedInactiveHeight
         indicatorsModule: root
         indicatorModel: activeIndicatorModel
         horizontal: false
