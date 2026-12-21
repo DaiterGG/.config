@@ -191,7 +191,8 @@ BarWidget {
     Item {
       id: separator
       visible: root.vertical && root.verticalSeparatorIndex > 0
-      y: root.verticalSeparatorIndex * Style.bar.iconSlot - height / 2
+      y: root.verticalSeparatorIndex * Style.bar.iconSlot
+        + (root.verticalLineHeight(root.verticalSeparatorIndex) - height) / 2
       width: button.width
       height: Style.spaceReal(2)
 
