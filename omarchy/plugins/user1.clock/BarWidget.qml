@@ -49,6 +49,17 @@ BarWidget {
     return offset
   }
 
+  function verticalSeparatorCenter() {
+    var before = verticalSeparatorIndex - 1
+    var after = verticalSeparatorIndex + 1
+    if (after >= verticalLines.length)
+      return verticalLineOffset(verticalSeparatorIndex) + verticalLineHeight(verticalSeparatorIndex) / 2
+
+    var beforeCenter = verticalLineOffset(before) + verticalLineHeight(before) / 2
+    var afterCenter = verticalLineOffset(after) + verticalLineHeight(after) / 2
+    return (beforeCenter + afterCenter) / 2
+  }
+
   function refresh() {
     displayDate = new Date()
     if (panelLoader.item && panelLoader.item.refresh) panelLoader.item.refresh()
@@ -224,8 +235,7 @@ BarWidget {
     Item {
       id: separator
       visible: root.vertical && root.verticalSeparatorIndex > 0
-      y: root.verticalLineOffset(root.verticalSeparatorIndex)
-        + root.verticalLineHeight(root.verticalSeparatorIndex) / 2 - height / 2
+      y: root.verticalSeparatorCenter() - height / 2
       width: button.width
       height: Style.spaceReal(2)
 
