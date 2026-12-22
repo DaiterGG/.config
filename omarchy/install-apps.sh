@@ -13,6 +13,7 @@ omarchy pkg add telegram-desktop
 omarchy pkg add spotify
 omarchy pkg add strawberry
 omarchy pkg add tauon-music-box
+omarchy pkg add qbittorrent
 omarchy pkg add syncthing
 omarchy pkg add wine
 omarchy pkg add dotnet-sdk mono mono-msbuild
