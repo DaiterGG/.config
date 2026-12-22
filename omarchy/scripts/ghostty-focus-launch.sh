@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+export DRI_PRIME=pci-0000_01_00_0
+
 window_address=""
 working_directory=""
 
