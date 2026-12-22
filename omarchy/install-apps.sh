@@ -6,6 +6,7 @@ yay -S --needed openscreen
 omarchy default browser firefox
 yay -S --needed happ-desktop-bin
 omarchy pkg add discord
+omarchy pkg add dnsmasq
 omarchy pkg add dolphin
 omarchy pkg add ark 7zip unzip
 omarchy pkg add telegram-desktop
