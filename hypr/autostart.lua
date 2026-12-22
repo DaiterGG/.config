@@ -4,7 +4,8 @@ o.exec_on_start("python3 ~/.config/hypr/new-window-workspaces.py")
 
 -- Give the workspace listener a moment to connect before the first windows
 -- appear, so their placement rules are applied. new-window-workspaces.py puts
--- the first Ghostty window on workspace 1 and the first Firefox window on
--- workspace 2, without disturbing the workspace compactor.
+-- the first Ghostty window on workspace 1 and Firefox on workspace 2; Dolphin
+-- windows use workspace 3 (or workspace 2 while Ghostty and Firefox are combined).
 o.exec_on_start("sleep 1 && " .. o.launch("ghostty"))
 o.exec_on_start("sleep 1 && " .. o.launch("firefox"))
+o.exec_on_start("sleep 1 && " .. o.launch("dolphin"))

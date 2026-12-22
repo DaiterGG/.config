@@ -11,14 +11,18 @@ COMBINE_STATE_PATH = os.path.expanduser(
     "~/.local/state/omarchy/firefox-ghostty-combine.json"
 )
 
-# Apps that get a preferred workspace slot (1-based within the monitor's block)
-# when no other window of the same class is currently open.
+# Preferred workspace slots (1-based within each monitor's block). Ghostty and
+# Firefox use their slots for the first window; Dolphin always uses its slot.
 PREFERRED_SLOTS = {
     "com.mitchellh.ghostty": 1,
     "ghostty": 1,
     "firefox": 2,
     "firefox-esr": 2,
+    "org.kde.dolphin": 3,
+    "dolphin": 3,
 }
+DOLPHIN_CLASSES = {"org.kde.dolphin", "dolphin"}
+FULLSCREEN_CLASSES = {"com.mitchellh.ghostty", "ghostty"} | DOLPHIN_CLASSES
 
 
 def hyprctl_json(command):
@@ -87,6 +91,30 @@ def client_address(client):
     if address and not address.startswith("0x"):
         address = f"0x{address}"
     return address
+
+
+def monitor_geometry(monitor):
+    scale = float(monitor.get("scale", 1) or 1)
+    return (
+        int(monitor.get("x", 0)),
+        int(monitor.get("y", 0)),
+        int(monitor["width"] / scale),
+        int(monitor["height"] / scale),
+    )
+
+
+def save_dolphin_restore_snapshot(state, client, workspace_id, monitor):
+    address = client_address(client)
+    if address in state["windows"]:
+        return
+
+    x, y, width, height = monitor_geometry(monitor)
+    state["windows"][address] = {
+        "workspace": workspace_id,
+        "floating": True,
+        "at": [x, y],
+        "size": [width, height],
+    }
 
 
 def load_combine_state():
@@ -159,13 +187,9 @@ def set_window_geometry(address, x, y, width, height):
 
 def apply_combined_geometry(client, monitor):
     address = client_address(client)
-    scale = float(monitor.get("scale", 1) or 1)
-    width = int(monitor["width"] / scale)
-    height = int(monitor["height"] / scale)
-    x = int(monitor.get("x", 0))
-    y = int(monitor.get("y", 0))
+    x, y, width, height = monitor_geometry(monitor)
 
-    if client_class(client) in {"com.mitchellh.ghostty", "ghostty"}:
+    if client_class(client) in FULLSCREEN_CLASSES:
         set_window_geometry(address, x, y, width, height)
     else:
         left_gap = round(width * 0.05)
@@ -186,7 +210,10 @@ def enable_combine():
     managed = []
 
     for client in clients:
-        slot = PREFERRED_SLOTS.get(client_class(client))
+        app_class = client_class(client)
+        if app_class in DOLPHIN_CLASSES:
+            continue
+        slot = PREFERRED_SLOTS.get(app_class)
         if slot is None:
             continue
 
@@ -202,6 +229,20 @@ def enable_combine():
         save_window_snapshot(state, client, home_workspace)
         managed.append((slot, client, monitor, workspace_id_for_slot(block, 1)))
 
+    dolphins = []
+    for client in clients:
+        if client_class(client) not in DOLPHIN_CLASSES:
+            continue
+
+        monitor = window_monitor(client, workspace_monitors, monitors)
+        if monitor is None:
+            continue
+        workspace_id = client_workspace_id(client)
+        block = block_for_monitor(monitor["name"], workspace_id, workspace_blocks)
+        home_workspace = workspace_id_for_slot(block, 3)
+        save_dolphin_restore_snapshot(state, client, home_workspace, monitor)
+        dolphins.append((client, monitor, workspace_id_for_slot(block, 2)))
+
     save_combine_state(state)
 
     for _, client, _, target in sorted(managed, key=lambda item: item[0]):
@@ -209,6 +250,11 @@ def enable_combine():
         set_window_floating(client_address(client), True)
 
     for _, client, monitor, _ in sorted(managed, key=lambda item: item[0]):
+        apply_combined_geometry(client, monitor)
+
+    for client, monitor, target in dolphins:
+        move_client_to_workspace(client_address(client), target, follow=False)
+        set_window_floating(client_address(client), True)
         apply_combined_geometry(client, monitor)
 
     if managed:
@@ -263,10 +309,14 @@ def pinned_workspace_ids(clients, workspace_blocks, workspace_monitors):
     The compactor must not slide these windows out of their assigned workspace.
     """
     pinned = set()
+    combining = load_combine_state() is not None
     for client in clients:
-        slot = PREFERRED_SLOTS.get(client_class(client))
+        app_class = client_class(client)
+        slot = PREFERRED_SLOTS.get(app_class)
         if slot is None:
             continue
+        if app_class in DOLPHIN_CLASSES and combining:
+            slot = 2
         workspace_id = client_workspace_id(client)
         monitor = workspace_monitors.get(workspace_id)
         if monitor is None:
@@ -366,6 +416,29 @@ def handle_openwindow(data):
     combine_state = load_combine_state()
     combining = combine_state is not None
     app_class = client_class(client)
+
+    if app_class in DOLPHIN_CLASSES:
+        monitor = next(
+            (item for item in monitors if item.get("name") == monitor_name),
+            None,
+        )
+        if monitor is None:
+            raise RuntimeError(f"Could not find monitor {monitor_name!r}")
+
+        home_workspace = workspace_id_for_slot(block, 3)
+        target = workspace_id_for_slot(block, 2) if combining else home_workspace
+        if combining:
+            save_dolphin_restore_snapshot(
+                combine_state, client, home_workspace, monitor
+            )
+            save_combine_state(combine_state)
+        move_client_to_workspace(address, target, follow=True)
+        set_window_floating(address, True)
+        apply_combined_geometry(client, monitor)
+        dispatch(f'hl.dsp.focus({{ workspace = "{target}" }})')
+        dispatch(f'hl.dsp.focus({{ window = "address:{address}" }})')
+        return
+
     if client.get("floating") is not False and not (
         combining and app_class in PREFERRED_SLOTS
     ):
@@ -536,6 +609,42 @@ def handle_closewindow():
     dispatch(f'hl.dsp.focus({{ workspace = "{target["id"]}" }})')
 
 
+def reconcile_dolphin_windows():
+    clients = hyprctl_json("clients")
+    dolphins = [
+        client for client in clients if client_class(client) in DOLPHIN_CLASSES
+    ]
+    if not dolphins:
+        return
+
+    workspaces = hyprctl_json("workspaces")
+    monitors = hyprctl_json("monitors")
+    workspace_monitors = monitor_by_workspace(workspaces)
+    workspace_blocks = monitor_workspace_blocks()
+    combine_state = load_combine_state()
+    combining = combine_state is not None
+
+    for client in dolphins:
+        monitor = window_monitor(client, workspace_monitors, monitors)
+        if monitor is None:
+            continue
+        workspace_id = client_workspace_id(client)
+        block = block_for_monitor(monitor["name"], workspace_id, workspace_blocks)
+        home_workspace = workspace_id_for_slot(block, 3)
+        target = workspace_id_for_slot(block, 2) if combining else home_workspace
+
+        if combining:
+            save_dolphin_restore_snapshot(
+                combine_state, client, home_workspace, monitor
+            )
+        move_client_to_workspace(client_address(client), target, follow=False)
+        set_window_floating(client_address(client), True)
+        apply_combined_geometry(client, monitor)
+
+    if combining:
+        save_combine_state(combine_state)
+
+
 def socket_path():
     runtime = os.environ.get("XDG_RUNTIME_DIR")
     instance = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")
@@ -556,6 +665,7 @@ def main():
         try:
             with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
                 connection.connect(path)
+                reconcile_dolphin_windows()
                 stream = connection.makefile("r", encoding="utf-8")
                 for line in stream:
                     event, separator, data = line.rstrip("\n").partition(">>")
