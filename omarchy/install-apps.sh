@@ -25,11 +25,18 @@ if [ ! -x "$HOME/.local/opt/ventoy-1.1.19/VentoyGUI.x86_64" ]; then
   rm -f "$ventoy_archive"
 fi
 mkdir -p "$HOME/.local/share/applications"
+install -d "$HOME/.local/bin"
+printf '%s\n' \
+  '#!/usr/bin/env bash' \
+  'cd "$HOME/.local/opt/ventoy-1.1.19"' \
+  'exec foot -e sudo ./VentoyWeb.sh' \
+  > "$HOME/.local/bin/ventoy-web"
+chmod 755 "$HOME/.local/bin/ventoy-web"
 printf '%s\n' \
   '[Desktop Entry]' \
-  'Name=Ventoy' \
+  'Name=Ventoy Web' \
   'Comment=Create bootable USB drives' \
-  "Exec=$HOME/.local/opt/ventoy-1.1.19/VentoyGUI.x86_64" \
+  "Exec=$HOME/.local/bin/ventoy-web" \
   'Icon=drive-removable-media' \
   'Terminal=false' \
   'Type=Application' \
