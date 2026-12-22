@@ -14,6 +14,27 @@ omarchy pkg add spotify
 omarchy pkg add strawberry
 omarchy pkg add tauon-music-box
 omarchy pkg add qbittorrent
+install -d "$HOME/.local/opt"
+if [ ! -x "$HOME/.local/opt/ventoy-1.1.19/VentoyGUI.x86_64" ]; then
+  ventoy_archive="$(mktemp --suffix=.tar.gz)"
+  curl -fL --retry 3 \
+    https://github.com/ventoy/Ventoy/releases/download/v1.1.19/ventoy-1.1.19-linux.tar.gz \
+    -o "$ventoy_archive"
+  printf '7eaa775fc5ecaef75ee81b5f0e98c976560db8e1d4032190ea8d70144da1e4a9  %s\n' "$ventoy_archive" | sha256sum --check
+  tar -xzf "$ventoy_archive" -C "$HOME/.local/opt"
+  rm -f "$ventoy_archive"
+fi
+mkdir -p "$HOME/.local/share/applications"
+printf '%s\n' \
+  '[Desktop Entry]' \
+  'Name=Ventoy' \
+  'Comment=Create bootable USB drives' \
+  "Exec=$HOME/.local/opt/ventoy-1.1.19/VentoyGUI.x86_64" \
+  'Icon=drive-removable-media' \
+  'Terminal=false' \
+  'Type=Application' \
+  'Categories=Utility;' \
+  > "$HOME/.local/share/applications/ventoy.desktop"
 omarchy pkg add syncthing
 omarchy pkg add wine
 omarchy pkg add dotnet-sdk mono mono-msbuild
