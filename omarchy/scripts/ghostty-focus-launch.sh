@@ -2,8 +2,6 @@
 set -euo pipefail
 
 export DRI_PRIME=pci-0000_01_00_0
-export LIBGL_ALWAYS_SOFTWARE=1
-export GALLIUM_DRIVER=llvmpipe
 
 window_address=""
 working_directory=""
