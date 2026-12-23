@@ -41,6 +41,12 @@
     "checked": "systemctl --user is-active --quiet syncthing.service",
     "description": "Start syncing and open the local web UI"
   },
+  "mass-coverart-debug": {
+    "icon": "",
+    "label": "Mass CoverArt (debug)",
+    "action": "$HOME/dev/mass_coverart/target/debug/mass_coverart",
+    "description": "Launch the debug build"
+  },
   "sudo-btop": {
     "icon": "󰍛",
     "label": "btop (sudo)",
