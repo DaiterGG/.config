@@ -5,6 +5,7 @@ PreviewSize=64
 
 [General]
 OpenExternallyCalledFolderInNewTab=true
+ShowHiddenFiles=true
 Version=202
 ViewPropsTimestamp=2026,12,19,8,55,5.602
 
