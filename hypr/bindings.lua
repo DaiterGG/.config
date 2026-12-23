@@ -41,7 +41,7 @@ o.bind("MOD3 + code:12", "QWERTY layout", "hyprctl switchxkblayout all 2")
 
 -- Caps is a shortcut layer that emits the QWERTY Ctrl+key (or Ctrl+Shift+key)
 -- for each physical position. Russian lacks Latin key names, so switch to
--- QWERTY before sending those shortcuts there, then restore the prior layout.
+-- QWERTY and let the focused app receive its keymap before sending, then restore.
 local qwerty_shortcuts = {
   [24] = "Q", [25] = "W", [26] = "E", [27] = "R", [28] = "T",
   [29] = "Y", [30] = "U", [31] = "I", [32] = "O", [33] = "P",
@@ -99,7 +99,7 @@ local function send_layout_shortcut_once(mods, key)
           hl.timer(function()
             hl.dispatch(hl.dsp.exec_cmd("hyprctl switchxkblayout all " .. previous_layout))
           end, { timeout = 100, type = "oneshot" })
-        end, { timeout = 50, type = "oneshot" })
+        end, { timeout = 150, type = "oneshot" })
       elseif attempt >= 10 then
         hl.dispatch(hl.dsp.exec_cmd("hyprctl switchxkblayout all " .. previous_layout))
         error("Caps shortcut: couldn't switch to the QWERTY layout")
