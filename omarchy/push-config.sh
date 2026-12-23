@@ -1,17 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-finish() {
-  local status=$?
-  trap - EXIT
-  if [[ -t 0 ]]; then
-    printf '\n'
-    read -r -n 1 -s -p "Press any key to close..." || true
-    printf '\n'
-  fi
+if git -C "$HOME/.config" push; then
+  notify-send --app-name="Omarchy" "Sync .config" "Push completed successfully."
+else
+  status=$?
+  notify-send --urgency=critical --app-name="Omarchy" "Sync .config failed" "git push failed (exit status $status)."
   exit "$status"
-}
-trap finish EXIT
-
-git -C "$HOME/.config" push
-printf 'Dotfiles pushed to GitHub.\n'
+fi

@@ -31,8 +31,8 @@
   "dotfiles-push": {
     "icon": "",
     "label": "Sync .config",
-    "action": "xdg-terminal-exec --dir=\"$HOME/.config\" bash \"$HOME/.config/omarchy/push-config.sh\"",
-    "description": "Push committed dotfiles"
+    "action": "bash \"$HOME/.config/omarchy/push-config.sh\"",
+    "description": "Push committed .config changes and notify with the result"
   },
   "syncthing": {
     "icon": "󰑐",
