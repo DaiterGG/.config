@@ -40,8 +40,8 @@ o.bind("MOD3 + code:11", "Russian layout", "hyprctl switchxkblayout all 1")
 o.bind("MOD3 + code:12", "QWERTY layout", "hyprctl switchxkblayout all 2")
 
 -- Caps is a shortcut layer that emits Ctrl+key (or Ctrl+Shift+key) at fixed
--- physical QWERTY positions. Other layouts temporarily switch to QWERTY so
--- the shortcut keycode resolves, then restore the previous layout.
+-- physical QWERTY positions. Other layouts briefly switch to QWERTY, let the
+-- keymap settle, inject the shortcut, then restore the previous layout.
 local qwerty_shortcuts = {
   [24] = "Q", [25] = "W", [26] = "E", [27] = "R", [28] = "T",
   [29] = "Y", [30] = "U", [31] = "I", [32] = "O", [33] = "P",
@@ -89,10 +89,19 @@ local function send_qwerty_shortcut_once(mods, code)
     local function send_when_qwerty(attempt)
       local active_layout = main_keyboard_layout_index()
       if active_layout == 2 then
-        hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = "code:" .. code, state = "down" }))
         hl.timer(function()
-          hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = "code:" .. code, state = "up" }))
-          hl.dispatch(hl.dsp.exec_cmd("hyprctl switchxkblayout all " .. previous_layout))
+          if main_keyboard_layout_index() ~= 2 then
+            send_when_qwerty(attempt + 1)
+            return
+          end
+
+          hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = "code:" .. code, state = "down" }))
+          hl.timer(function()
+            hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = "code:" .. code, state = "up" }))
+            hl.timer(function()
+              hl.dispatch(hl.dsp.exec_cmd("hyprctl switchxkblayout all " .. previous_layout))
+            end, { timeout = 50, type = "oneshot" })
+          end, { timeout = 50, type = "oneshot" })
         end, { timeout = 50, type = "oneshot" })
       elseif attempt >= 10 then
         hl.dispatch(hl.dsp.exec_cmd("hyprctl switchxkblayout all " .. previous_layout))
