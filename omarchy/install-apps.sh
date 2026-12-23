@@ -9,6 +9,7 @@ omarchy pkg add discord
 omarchy pkg add dnsmasq
 omarchy pkg add tailscale
 omarchy pkg add dolphin
+omarchy pkg add remmina freerdp
 omarchy pkg add ark 7zip unzip
 omarchy pkg add telegram-desktop
 omarchy pkg add spotify

@@ -48,6 +48,14 @@
     "checked": "systemctl --user is-active --quiet syncthing.service",
     "description": "Start syncing and open the local web UI"
   },
+  "debian-gnome-stream": {
+    "icon": "󰍹",
+    "label": "Debian GNOME stream",
+    "aliases": ["Debian desktop", "GNOME stream", "remote desktop"],
+    "action": "bash \"$HOME/.config/omarchy/scripts/debian-gnome-stream-toggle.sh\"",
+    "checked": "ssh -o BatchMode=yes -o ConnectTimeout=2 -o HostKeyAlias=10.42.0.244 -i \"$HOME/.ssh/copilot-debian-root\" root@100.104.118.20 \"grdctl --system status 2>/dev/null | grep -Fq 'Status: enabled'\"",
+    "description": "Toggle Debian GNOME over Tailscale and open Remmina"
+  },
   "mass-coverart-debug": {
     "icon": "",
     "label": "Mass CoverArt (debug)",
