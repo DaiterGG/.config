@@ -75,8 +75,8 @@ o.rebind("SUPER + W", "Close tab/window", close_window_or_ghostty_tab)
 o.rebind("SUPER + Q", "Close tab/window", close_window_or_ghostty_tab)
 
 for code, key in pairs(qwerty_shortcuts) do
-  o.bind("MOD3 + code:" .. code, "Caps: Ctrl+" .. key, send_shortcut_once("CTRL", key))
-  o.bind("MOD3 + SHIFT + code:" .. code, "Caps+Shift: Ctrl+Shift+" .. key, send_shortcut_once("CTRL SHIFT", key))
+  o.bind("MOD3 + code:" .. code, "Caps: Ctrl+" .. key, send_shortcut_once("CTRL", code))
+  o.bind("MOD3 + SHIFT + code:" .. code, "Caps+Shift: Ctrl+Shift+" .. key, send_shortcut_once("CTRL SHIFT", code))
 end
 
 local show_taskbar = [[bash -c 'omarchy toggle bar off; sleep 2; omarchy toggle bar on']]
