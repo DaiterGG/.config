@@ -1,0 +1,19 @@
+MenuBar=Disabled
+
+[DetailsMode]
+PreviewSize=64
+
+[General]
+OpenExternallyCalledFolderInNewTab=true
+Version=202
+ViewPropsTimestamp=2026,12,19,8,55,5.602
+
+[IconsMode]
+PreviewSize=96
+
+[KFileDialog Settings]
+Places Icons Auto-resize=false
+Places Icons Static Size=22
+
+[MainWindow]
+MenuBar=Disabled
