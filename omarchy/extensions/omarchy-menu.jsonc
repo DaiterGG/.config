@@ -32,8 +32,8 @@
     "parent": "apps",
     "icon": "",
     "label": "Dolphin",
-    "action": "dolphin \"$HOME\"",
-    "description": "Open the home folder in a new tab"
+    "action": "omarchy hyprland focus app dolphin; dolphin \"$HOME\"",
+    "description": "Focus Dolphin's workspace and open the home folder in a new tab"
   },
   "dotfiles-push": {
     "icon": "",
