@@ -39,9 +39,9 @@ o.bind("MOD3 + code:10", "Dvorak layout", "hyprctl switchxkblayout all 0")
 o.bind("MOD3 + code:11", "Russian layout", "hyprctl switchxkblayout all 1")
 o.bind("MOD3 + code:12", "QWERTY layout", "hyprctl switchxkblayout all 2")
 
--- Caps is a shortcut layer that emits Ctrl+key (or Ctrl+Shift+key) at fixed
--- physical QWERTY positions. Other layouts briefly switch to QWERTY, let the
--- keymap settle, inject the shortcut, then restore the previous layout.
+-- Caps is a shortcut layer that emits the QWERTY Ctrl+key (or Ctrl+Shift+key)
+-- for each physical position. Russian lacks Latin key names, so switch to
+-- QWERTY before sending those shortcuts there, then restore the prior layout.
 local qwerty_shortcuts = {
   [24] = "Q", [25] = "W", [26] = "E", [27] = "R", [28] = "T",
   [29] = "Y", [30] = "U", [31] = "I", [32] = "O", [33] = "P",
@@ -72,15 +72,15 @@ local function main_keyboard_layout_index()
   end
 end
 
-local function send_qwerty_shortcut_once(mods, code)
+local function send_layout_shortcut_once(mods, key)
   return function()
     local previous_layout = main_keyboard_layout_index()
     if previous_layout == nil then
       error("Caps shortcut: couldn't read the active keyboard layout")
     end
 
-    if previous_layout == 2 then
-      send_shortcut_once(mods, code)()
+    if previous_layout ~= 1 then
+      send_shortcut_once(mods, key)()
       return
     end
 
@@ -95,13 +95,10 @@ local function send_qwerty_shortcut_once(mods, code)
             return
           end
 
-          hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = "code:" .. code, state = "down" }))
+          send_shortcut_once(mods, key)()
           hl.timer(function()
-            hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = "code:" .. code, state = "up" }))
-            hl.timer(function()
-              hl.dispatch(hl.dsp.exec_cmd("hyprctl switchxkblayout all " .. previous_layout))
-            end, { timeout = 50, type = "oneshot" })
-          end, { timeout = 50, type = "oneshot" })
+            hl.dispatch(hl.dsp.exec_cmd("hyprctl switchxkblayout all " .. previous_layout))
+          end, { timeout = 100, type = "oneshot" })
         end, { timeout = 50, type = "oneshot" })
       elseif attempt >= 10 then
         hl.dispatch(hl.dsp.exec_cmd("hyprctl switchxkblayout all " .. previous_layout))
@@ -128,8 +125,8 @@ o.rebind("SUPER + W", "Close tab/window", close_window_or_ghostty_tab)
 o.rebind("SUPER + Q", "Close tab/window", close_window_or_ghostty_tab)
 
 for code, key in pairs(qwerty_shortcuts) do
-  o.bind("MOD3 + code:" .. code, "Caps: Ctrl+" .. key, send_qwerty_shortcut_once("CTRL", code))
-  o.bind("MOD3 + SHIFT + code:" .. code, "Caps+Shift: Ctrl+Shift+" .. key, send_qwerty_shortcut_once("CTRL SHIFT", code))
+  o.bind("MOD3 + code:" .. code, "Caps: Ctrl+" .. key, send_layout_shortcut_once("CTRL", key))
+  o.bind("MOD3 + SHIFT + code:" .. code, "Caps+Shift: Ctrl+Shift+" .. key, send_layout_shortcut_once("CTRL SHIFT", key))
 end
 
 local show_taskbar = [[bash -c 'omarchy toggle bar off; sleep 2; omarchy toggle bar on']]
