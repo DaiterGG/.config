@@ -40,8 +40,8 @@ o.bind("MOD3 + code:11", "Russian layout", "hyprctl switchxkblayout all 1")
 o.bind("MOD3 + code:12", "QWERTY layout", "hyprctl switchxkblayout all 2")
 
 -- Caps is a shortcut layer that emits the QWERTY Ctrl+key (or Ctrl+Shift+key)
--- for each physical position. Russian lacks Latin key names, so switch to
--- QWERTY and let the focused app receive its keymap before sending, then restore.
+-- for each physical position. Russian lacks Latin key names, so use Dvorak as
+-- a Latin-key bridge there, then restore the previous layout.
 local qwerty_shortcuts = {
   [24] = "Q", [25] = "W", [26] = "E", [27] = "R", [28] = "T",
   [29] = "Y", [30] = "U", [31] = "I", [32] = "O", [33] = "P",
@@ -84,14 +84,14 @@ local function send_layout_shortcut_once(mods, key)
       return
     end
 
-    hl.dispatch(hl.dsp.exec_cmd("hyprctl switchxkblayout all 2"))
+    hl.dispatch(hl.dsp.exec_cmd("hyprctl switchxkblayout all 0"))
 
-    local function send_when_qwerty(attempt)
+    local function send_when_dvorak(attempt)
       local active_layout = main_keyboard_layout_index()
-      if active_layout == 2 then
+      if active_layout == 0 then
         hl.timer(function()
-          if main_keyboard_layout_index() ~= 2 then
-            send_when_qwerty(attempt + 1)
+          if main_keyboard_layout_index() ~= 0 then
+            send_when_dvorak(attempt + 1)
             return
           end
 
@@ -102,13 +102,13 @@ local function send_layout_shortcut_once(mods, key)
         end, { timeout = 150, type = "oneshot" })
       elseif attempt >= 10 then
         hl.dispatch(hl.dsp.exec_cmd("hyprctl switchxkblayout all " .. previous_layout))
-        error("Caps shortcut: couldn't switch to the QWERTY layout")
+        error("Caps shortcut: couldn't switch to the Dvorak layout")
       else
-        hl.timer(function() send_when_qwerty(attempt + 1) end, { timeout = 10, type = "oneshot" })
+        hl.timer(function() send_when_dvorak(attempt + 1) end, { timeout = 10, type = "oneshot" })
       end
     end
 
-    hl.timer(function() send_when_qwerty(1) end, { timeout = 10, type = "oneshot" })
+    hl.timer(function() send_when_dvorak(1) end, { timeout = 10, type = "oneshot" })
   end
 end
 
