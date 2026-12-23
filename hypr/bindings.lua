@@ -62,6 +62,48 @@ local function send_shortcut_once(mods, key)
   end
 end
 
+local function main_keyboard_layout_index()
+  for _, device in ipairs(hl.get_devices()) do
+    if device.type == "keyboard" and device.main then
+      return device.active_layout_index
+    end
+  end
+end
+
+local function send_qwerty_shortcut_once(mods, code)
+  return function()
+    local previous_layout = main_keyboard_layout_index()
+    if previous_layout == nil then
+      error("Caps shortcut: couldn't read the active keyboard layout")
+    end
+
+    if previous_layout == 2 then
+      send_shortcut_once(mods, code)()
+      return
+    end
+
+    hl.dispatch(hl.dsp.exec_cmd("hyprctl switchxkblayout all 2"))
+
+    local function send_when_qwerty(attempt)
+      local active_layout = main_keyboard_layout_index()
+      if active_layout == 2 then
+        hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = "code:" .. code, state = "down" }))
+        hl.timer(function()
+          hl.dispatch(hl.dsp.send_key_state({ mods = mods, key = "code:" .. code, state = "up" }))
+          hl.dispatch(hl.dsp.exec_cmd("hyprctl switchxkblayout all " .. previous_layout))
+        end, { timeout = 50, type = "oneshot" })
+      elseif attempt >= 10 then
+        hl.dispatch(hl.dsp.exec_cmd("hyprctl switchxkblayout all " .. previous_layout))
+        error("Caps shortcut: couldn't switch to the QWERTY layout")
+      else
+        hl.timer(function() send_when_qwerty(attempt + 1) end, { timeout = 10, type = "oneshot" })
+      end
+    end
+
+    hl.timer(function() send_when_qwerty(1) end, { timeout = 10, type = "oneshot" })
+  end
+end
+
 local function close_window_or_ghostty_tab()
   local window = hl.get_active_window()
   if window and (window.class or ""):lower() == "com.mitchellh.ghostty" then
@@ -75,8 +117,8 @@ o.rebind("SUPER + W", "Close tab/window", close_window_or_ghostty_tab)
 o.rebind("SUPER + Q", "Close tab/window", close_window_or_ghostty_tab)
 
 for code, key in pairs(qwerty_shortcuts) do
-  o.bind("MOD3 + code:" .. code, "Caps: Ctrl+" .. key, send_shortcut_once("CTRL", code))
-  o.bind("MOD3 + SHIFT + code:" .. code, "Caps+Shift: Ctrl+Shift+" .. key, send_shortcut_once("CTRL SHIFT", code))
+  o.bind("MOD3 + code:" .. code, "Caps: Ctrl+" .. key, send_qwerty_shortcut_once("CTRL", code))
+  o.bind("MOD3 + SHIFT + code:" .. code, "Caps+Shift: Ctrl+Shift+" .. key, send_qwerty_shortcut_once("CTRL SHIFT", code))
 end
 
 local show_taskbar = [[bash -c 'omarchy toggle bar off; sleep 2; omarchy toggle bar on']]
