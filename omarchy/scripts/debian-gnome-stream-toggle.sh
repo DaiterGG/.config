@@ -14,15 +14,12 @@ if ! status=$(ssh "${ssh_options[@]}" "$remote" 'grdctl --system status 2>/dev/n
   exit 1
 fi
 
-if grep -Fq "Status: enabled" <<< "$status"; then
-  ssh "${ssh_options[@]}" "$remote" \
-    'grdctl --system rdp disable && systemctl stop gnome-remote-desktop.service'
-  notify-send "Debian GNOME" "Remote desktop stopped."
-  exit 0
+if ! ssh "${ssh_options[@]}" "$remote" \
+  'systemctl start tailscale-rdp-guard.service gdm.service gnome-remote-desktop.service && if ! grdctl --system status 2>/dev/null | grep -Fq "Status: enabled"; then grdctl --system rdp enable; fi'
+then
+  notify-send "Debian GNOME" "Could not start remote desktop on Debian."
+  exit 1
 fi
-
-ssh "${ssh_options[@]}" "$remote" \
-  'systemctl start tailscale-rdp-guard.service gdm.service gnome-remote-desktop.service && grdctl --system rdp enable'
 
 for _ in {1..30}; do
   if ssh -q "${ssh_options[@]}" "$remote" 'ss -ltn | grep -q ":3389"'; then
