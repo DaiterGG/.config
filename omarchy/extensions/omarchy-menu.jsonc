@@ -28,6 +28,12 @@
   // Example: replace the default About action by reusing the same id. Existing
   // fields are kept unless overridden.
   // "system.about": {"icon":"","label":"About","action":"omarchy-launch-or-focus-tui \"zsh -c 'fastfetch; read -k 1'\""},
+  "dolphin": {
+    "icon": "",
+    "label": "Dolphin",
+    "action": "dolphin \"$HOME\"",
+    "description": "Open the home folder in a new tab"
+  },
   "dotfiles-push": {
     "icon": "",
     "label": "Sync .config",
