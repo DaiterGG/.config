@@ -39,9 +39,9 @@ o.bind("MOD3 + code:10", "Dvorak layout", "hyprctl switchxkblayout all 0")
 o.bind("MOD3 + code:11", "Russian layout", "hyprctl switchxkblayout all 1")
 o.bind("MOD3 + code:12", "QWERTY layout", "hyprctl switchxkblayout all 2")
 
--- Caps is an ergonomic shortcut layer: each mapped position sends Ctrl+key;
--- adding Shift sends Ctrl+Shift+key. Trigger positions are physical keycodes,
--- so they stay fixed when switching between keyboard layouts.
+-- Caps is a shortcut layer that emits Ctrl+key (or Ctrl+Shift+key) at fixed
+-- physical QWERTY positions. Other layouts temporarily switch to QWERTY so
+-- the shortcut keycode resolves, then restore the previous layout.
 local qwerty_shortcuts = {
   [24] = "Q", [25] = "W", [26] = "E", [27] = "R", [28] = "T",
   [29] = "Y", [30] = "U", [31] = "I", [32] = "O", [33] = "P",
