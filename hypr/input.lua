@@ -7,6 +7,7 @@ hl.config({
 input = {
      kb_layout = "real-prog-dvorak,ru,us",
      kb_variant = ",,",
+     -- Caps becomes the Hyper/MOD3 modifier; bindings.lua uses it as a Ctrl-shortcut layer.
      kb_options = "caps:hyper,grp:alts_toggle",
 --     -- Use multiple keyboard layouts and switch between them with Left Alt + Right Alt.
 --     kb_layout = "us,dk,eu",
