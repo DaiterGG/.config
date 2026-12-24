@@ -2025,10 +2025,10 @@ Item {
     // Leave a narrow hit target at the screen edge while the bar is hidden.
     // qmllint disable unresolved-type
     margins {
-      top: root.barHidden && barWindow.surfaceEdge === "top" ? -Math.max(0, barWindow.surfaceThickness - 2) : 0
-      bottom: root.barHidden && barWindow.surfaceEdge === "bottom" ? -Math.max(0, barWindow.surfaceThickness - 2) : 0
-      left: root.barHidden && barWindow.surfaceEdge === "left" ? -Math.max(0, barWindow.surfaceThickness - 2) : 0
-      right: root.barHidden && barWindow.surfaceEdge === "right" ? -Math.max(0, barWindow.surfaceThickness - 2) : 0
+      top: root.barHidden && barWindow.surfaceEdge === "top" ? -Math.max(0, barWindow.surfaceThickness - 1) : 0
+      bottom: root.barHidden && barWindow.surfaceEdge === "bottom" ? -Math.max(0, barWindow.surfaceThickness - 1) : 0
+      left: root.barHidden && barWindow.surfaceEdge === "left" ? -Math.max(0, barWindow.surfaceThickness - 1) : 0
+      right: root.barHidden && barWindow.surfaceEdge === "right" ? -Math.max(0, barWindow.surfaceThickness - 1) : 0
     }
     // qmllint enable unresolved-type
 
