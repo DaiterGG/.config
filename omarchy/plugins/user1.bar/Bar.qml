@@ -2437,6 +2437,7 @@ Item {
         }
 
         RightModules {
+          id: rightModules
           window: barWindow
           pool: verticalPool
           anchors.bottom: parent.bottom
@@ -2735,8 +2736,9 @@ Item {
       window: centerRoot.window
       pool: centerRoot.pool
       active: centerRoot.drawn
-      // Keep the layout active so its measured bounds remain stable while hidden.
-      visible: centerRoot.drawn && !centerRoot.overlapsBottomSection
+      visible: centerRoot.drawn
+      opacity: centerRoot.overlapsBottomSection ? 0 : 1
+      enabled: centerRoot.drawn && !centerRoot.overlapsBottomSection
     }
   }
 
