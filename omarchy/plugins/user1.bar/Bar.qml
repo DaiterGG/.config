@@ -2263,7 +2263,7 @@ Item {
       }
 
       implicitWidth: 1
-      implicitHeight: barWindow.thickness
+      implicitHeight: 1
 
       MouseArea {
         anchors.fill: parent
