@@ -2425,8 +2425,8 @@ Item {
           anchors.fill: parent
           window: barWindow
           pool: verticalPool
-          bottomSectionStart: rightModules.y
-          bottomSectionEnd: rightModules.y + rightModules.height
+          bottomSectionStart: parent.height - rightModules.implicitHeight - Style.space(8)
+          bottomSectionEnd: parent.height - Style.space(8)
         }
 
         LeftModules {
@@ -2757,9 +2757,9 @@ Item {
 
     readonly property real alongStart: Math.min(beginList.y, centerBox.y, endList.y)
     readonly property real alongEnd: Math.max(
-      beginList.y + beginList.height,
+      beginList.y + beginList.implicitHeight,
       centerBox.y + centerBox.height,
-      endList.y + endList.height
+      endList.y + endList.implicitHeight
     )
 
     implicitWidth: root.vertical ? root.barSize : beginList.width + centerBox.width + endList.width
