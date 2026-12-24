@@ -2262,7 +2262,7 @@ Item {
         left: true
       }
 
-      implicitWidth: barWindow.thickness
+      implicitWidth: 1
       implicitHeight: barWindow.thickness
 
       MouseArea {
