@@ -2421,9 +2421,12 @@ Item {
         WidgetPool { id: verticalPool }
 
         CenterModules {
+          id: centerModules
           anchors.fill: parent
           window: barWindow
           pool: verticalPool
+          bottomSectionStart: rightModules.y
+          bottomSectionEnd: rightModules.y + rightModules.height
         }
 
         LeftModules {
@@ -2715,17 +2718,25 @@ Item {
 
     property var window: null
     property var pool: null
+    property real bottomSectionStart: 0
+    property real bottomSectionEnd: 0
     // False where a display notch has moved the center sections beside the
     // right one.
     property bool drawn: true
+    readonly property bool overlapsBottomSection: root.vertical &&
+      bottomSectionStart < centerSections.alongEnd &&
+      bottomSectionEnd > centerSections.alongStart
 
     CenterGestureArea { anchors.fill: parent }
 
     CenterSections {
+      id: centerSections
       anchors.fill: parent
       window: centerRoot.window
       pool: centerRoot.pool
       active: centerRoot.drawn
+      // Keep the layout active so its measured bounds remain stable while hidden.
+      visible: centerRoot.drawn && !centerRoot.overlapsBottomSection
     }
   }
 
@@ -2743,6 +2754,13 @@ Item {
     // shows nothing.
     property bool active: true
     property bool besideRight: false
+
+    readonly property real alongStart: Math.min(beginList.y, centerBox.y, endList.y)
+    readonly property real alongEnd: Math.max(
+      beginList.y + beginList.height,
+      centerBox.y + centerBox.height,
+      endList.y + endList.height
+    )
 
     implicitWidth: root.vertical ? root.barSize : beginList.width + centerBox.width + endList.width
     implicitHeight: root.vertical ? beginList.height + centerBox.height + endList.height : root.barSize
