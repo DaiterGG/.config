@@ -13,13 +13,15 @@ BarWidget {
   property bool indicatorAreaHovered: false
   property var hoveredIndicatorItems: []
   readonly property bool indicatorItemHovered: hoveredIndicatorItems.length > 0
+  property bool suppressExpansion: false
   // Held a moment after the pointer leaves, so crossing between icons, or a
   // frame where the widget moves under a still pointer, doesn't flicker them.
   property bool hoverRevealHeld: false
   readonly property bool alwaysShowIndicators: setting("alwaysShow", false) === true
   // The tray's drawer already hides them until hovered, and an empty widget
   // there would leave no room to hover for a second reveal.
-  readonly property bool revealInactiveIndicators: alwaysShowIndicators || inTraySection || hoverRevealHeld
+  readonly property bool revealInactiveIndicators: !suppressExpansion &&
+    (alwaysShowIndicators || inTraySection || hoverRevealHeld)
   // The active block sits against the widget's fixed edge, and everything that
   // grows the widget (revealed inactive icons, newly active ones) goes on its
   // far side, so the icons already showing keep their click targets. A

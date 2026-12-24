@@ -298,6 +298,7 @@ Item {
   // Every widget's place on every bar surface (ModuleSlot), and every widget
   // itself (WidgetHost), which its slot borrows from its surface's pool.
   property var moduleSlots: []
+  property int slotGeometryRevision: 0
   property var widgetHosts: []
   property var centerBoxes: []
   property var pluginBarApis: ({})
@@ -3272,6 +3273,11 @@ Item {
         ? root : root.pluginBarApiFor(pluginApiId, moduleName, registered)
       if ("moduleName" in target) target.moduleName = moduleName
       if ("settings" in target) target.settings = moduleSettings
+      if ("suppressExpansion" in target) {
+        target.suppressExpansion = Qt.binding(function() {
+          return host.owner ? host.owner.expansionOverlapsOtherSection : false
+        })
+      }
       if ("underFullscreen" in target && ((registered && firstParty) || target.acceptsUnderFullscreen === true))
         target.underFullscreen = underFullscreen
     }
@@ -3363,6 +3369,33 @@ Item {
       var point = slot.mapToItem(area, x, y)
       return point.x >= 0 && point.y >= 0 && point.x <= area.width && point.y <= area.height
     }
+
+    function widgetRectInWindow() {
+      if (!window || !window.contentItem) return null
+      var point = widgetArea.mapToItem(window.contentItem, 0, 0)
+      return { x: point.x, y: point.y, width: widgetArea.width, height: widgetArea.height }
+    }
+
+    readonly property bool expansionOverlapsOtherSection: {
+      // mapToItem does not itself make a binding follow sibling movement.
+      var revision = root.slotGeometryRevision
+      if (!root.vertical || (region !== "centerBegin" && region !== "center" && region !== "centerEnd")
+          || !activeItem || !("suppressExpansion" in activeItem) || !window) return false
+      var own = widgetRectInWindow()
+      if (!own || own.width <= 0 || own.height <= 0) return false
+      var slots = root.moduleSlots
+      for (var i = 0; i < slots.length; i++) {
+        var other = slots[i]
+        if (!other || other === slot || !other.window || !root.sameWindow(other.window, window)) continue
+        if (other.region !== "left" && other.region !== "right") continue
+        var bounds = other.widgetRectInWindow()
+        if (!bounds || bounds.width <= 0 || bounds.height <= 0) continue
+        if (own.x < bounds.x + bounds.width && own.x + own.width > bounds.x
+            && own.y < bounds.y + bounds.height && own.y + own.height > bounds.y) return true
+      }
+      return false
+    }
+
     readonly property real widgetWidth: host ? host.widgetWidth : 0
     readonly property real widgetHeight: host ? host.widgetHeight : 0
     // Its length along the bar. The dragged widget keeps its place's share
@@ -3386,6 +3419,10 @@ Item {
     Layout.preferredHeight: implicitHeight
     Layout.alignment: Qt.AlignLeft | Qt.AlignTop
     z: modulePointer.dragging ? 100 : 0
+    onXChanged: root.slotGeometryRevision++
+    onYChanged: root.slotGeometryRevision++
+    onWidthChanged: root.slotGeometryRevision++
+    onHeightChanged: root.slotGeometryRevision++
 
     Component.onCompleted: {
       if (pool) pool.claim(slot)
