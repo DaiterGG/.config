@@ -22,6 +22,8 @@ BarWidget {
   // there would leave no room to hover for a second reveal.
   readonly property bool revealInactiveIndicators: !suppressExpansion &&
     (alwaysShowIndicators || inTraySection || hoverRevealHeld)
+  readonly property bool inactiveIndicatorsShown: revealInactiveIndicators &&
+    !!orientationLoader.item && orientationLoader.item.inactiveLength > 0
   // The active block sits against the widget's fixed edge, and everything that
   // grows the widget (revealed inactive icons, newly active ones) goes on its
   // far side, so the icons already showing keep their click targets. A

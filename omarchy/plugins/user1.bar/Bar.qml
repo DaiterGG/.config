@@ -2435,6 +2435,8 @@ Item {
           pool: verticalPool
           anchors.top: parent.top
           anchors.left: parent.left
+          opacity: centerModules.inactiveIndicatorsShown ? 0 : 1
+          enabled: !centerModules.inactiveIndicatorsShown
         }
 
         RightModules {
@@ -2725,6 +2727,19 @@ Item {
     // False where a display notch has moved the center sections beside the
     // right one.
     property bool drawn: true
+    readonly property bool inactiveIndicatorsShown: {
+      var hosts = root.widgetHosts
+      var centerRegions = ["centerBegin", "center", "centerEnd"]
+      for (var i = 0; i < hosts.length; i++) {
+        var host = hosts[i]
+        var owner = host ? host.owner : null
+        var item = host ? host.activeItem : null
+        if (!owner || !item || !root.sameWindow(owner.window, window) ||
+            centerRegions.indexOf(owner.region) === -1) continue
+        if ("inactiveIndicatorsShown" in item) return item.inactiveIndicatorsShown === true
+      }
+      return false
+    }
     readonly property bool overlapsBottomSection: root.vertical &&
       bottomSectionStart < centerSections.alongEnd &&
       bottomSectionEnd > centerSections.alongStart
