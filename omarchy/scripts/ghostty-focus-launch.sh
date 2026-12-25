@@ -17,6 +17,12 @@ while (($#)); do
       working_directory=${2:?$1 requires a path}
       shift 2
       ;;
+    --class=*|--app-id=*)
+      shift
+      ;;
+    --class|--app-id)
+      shift 2
+      ;;
     -e|--)
       ghostty_args+=("$@")
       break
