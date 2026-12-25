@@ -2435,7 +2435,7 @@ Item {
           pool: verticalPool
           anchors.top: parent.top
           anchors.left: parent.left
-          opacity: centerModules.inactiveIndicatorsShown ? 0 : 1
+          visible: !centerModules.inactiveIndicatorsShown
           enabled: !centerModules.inactiveIndicatorsShown
         }
 
@@ -2728,14 +2728,13 @@ Item {
     // right one.
     property bool drawn: true
     readonly property bool inactiveIndicatorsShown: {
-      var hosts = root.widgetHosts
+      var slots = root.moduleSlots
       var centerRegions = ["centerBegin", "center", "centerEnd"]
-      for (var i = 0; i < hosts.length; i++) {
-        var host = hosts[i]
-        var owner = host ? host.owner : null
-        var item = host ? host.activeItem : null
-        if (!owner || !item || !root.sameWindow(owner.window, window) ||
-            centerRegions.indexOf(owner.region) === -1) continue
+      for (var i = 0; i < slots.length; i++) {
+        var slot = slots[i]
+        var item = slot ? slot.activeItem : null
+        if (!slot || !item || !root.sameWindow(slot.window, window) ||
+            centerRegions.indexOf(slot.region) === -1) continue
         if ("inactiveIndicatorsShown" in item) return item.inactiveIndicatorsShown === true
       }
       return false
