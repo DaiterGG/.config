@@ -14,6 +14,7 @@ omarchy pkg add ark 7zip unzip
 omarchy pkg add telegram-desktop
 omarchy pkg add spotify
 omarchy pkg add strawberry
+omarchy install editor vscode
 omarchy pkg add tauon-music-box
 omarchy pkg add qbittorrent
 install -d "$HOME/.local/opt"
