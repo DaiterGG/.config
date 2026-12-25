@@ -2435,7 +2435,7 @@ Item {
           pool: verticalPool
           anchors.top: parent.top
           anchors.left: parent.left
-          visible: !centerModules.inactiveIndicatorsShown
+          opacity: centerModules.inactiveIndicatorsShown ? 0 : 1
           enabled: !centerModules.inactiveIndicatorsShown
         }
 
