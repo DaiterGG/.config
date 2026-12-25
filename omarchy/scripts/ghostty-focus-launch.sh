@@ -5,11 +5,25 @@ export DRI_PRIME=pci-0000_01_00_0
 
 window_address=""
 working_directory=""
+ghostty_args=()
 
-for arg in "$@"; do
-  case "$arg" in
-    --working-directory=*)
-      working_directory=${arg#*=}
+while (($#)); do
+  case "$1" in
+    --working-directory=*|--dir=*)
+      working_directory=${1#*=}
+      shift
+      ;;
+    --working-directory|--dir)
+      working_directory=${2:?$1 requires a path}
+      shift 2
+      ;;
+    -e|--)
+      ghostty_args+=("$@")
+      break
+      ;;
+    *)
+      ghostty_args+=("$1")
+      shift
       ;;
   esac
 done
@@ -20,20 +34,21 @@ elif [[ $working_directory == /* ]]; then
   working_directory=$working_directory
 fi
 
-working_directory=$(python3 - "$working_directory" <<'PY'
+if [[ -n $working_directory ]]; then
+  working_directory=$(python3 - "$working_directory" <<'PY'
 import sys
 from urllib.parse import unquote
 
 print(unquote(sys.argv[1]))
 PY
-)
+  )
 
-if [[ -n $working_directory && -d $working_directory ]]; then
-  ghostty +new-tab --gtk-single-instance=true \
-    -e bash -c 'cd -- "$1" && exec bash' bash "$working_directory"
-else
-  ghostty +new-tab --gtk-single-instance=true
+  if [[ -d $working_directory ]]; then
+    ghostty_args=("--working-directory=$working_directory" "${ghostty_args[@]}")
+  fi
 fi
+
+ghostty +new-tab --gtk-single-instance=true "${ghostty_args[@]}"
 sleep 0.2
 
 window_address=$(hyprctl -j clients | jq -r '
