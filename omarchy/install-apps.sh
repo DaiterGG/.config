@@ -93,3 +93,6 @@ if [ -x "$legacy_zapret_dir/service.sh" ]; then
   (cd "$legacy_zapret_dir" && sudo ./service.sh service remove)
 fi
 sudo "$zapret_bin" --service-install
+
+# Install OpenAI Codex CLI (standalone installer).
+curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh
