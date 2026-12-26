@@ -96,3 +96,12 @@ sudo "$zapret_bin" --service-install
 
 # Install OpenAI Codex CLI (standalone installer).
 curl -fsSL https://chatgpt.com/codex/install.sh | CODEX_NON_INTERACTIVE=1 sh
+
+# Install Google Antigravity CLI (agy). Force IPv4 for its release server.
+antigravity_installer="$(mktemp)"
+curl -4 -fsSL https://antigravity.google/cli/install.sh -o "$antigravity_installer"
+antigravity_ipv4_bin="$(mktemp -d)"
+printf '#!/usr/bin/env bash\nexec /usr/bin/curl -4 "$@"\n' > "$antigravity_ipv4_bin/curl"
+chmod 755 "$antigravity_ipv4_bin/curl"
+PATH="$antigravity_ipv4_bin:$PATH" bash "$antigravity_installer"
+rm -rf "$antigravity_ipv4_bin" "$antigravity_installer"
