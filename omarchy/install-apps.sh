@@ -105,3 +105,12 @@ printf '#!/usr/bin/env bash\nexec /usr/bin/curl -4 "$@"\n' > "$antigravity_ipv4_
 chmod 755 "$antigravity_ipv4_bin/curl"
 PATH="$antigravity_ipv4_bin:$PATH" bash "$antigravity_installer"
 rm -rf "$antigravity_ipv4_bin" "$antigravity_installer"
+
+# Install Claude Code CLI (native installer). Force IPv4 for its download hosts.
+claude_installer="$(mktemp)"
+curl -4 -fsSL https://claude.ai/install.sh -o "$claude_installer"
+claude_ipv4_bin="$(mktemp -d)"
+printf '#!/usr/bin/env bash\nexec /usr/bin/curl -4 "$@"\n' > "$claude_ipv4_bin/curl"
+chmod 755 "$claude_ipv4_bin/curl"
+PATH="$claude_ipv4_bin:$PATH" bash "$claude_installer"
+rm -rf "$claude_ipv4_bin" "$claude_installer"
