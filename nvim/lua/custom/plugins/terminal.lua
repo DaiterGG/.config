@@ -106,8 +106,7 @@ return {
         local cwd = vim.fn.getcwd()
         OpenTermThen(cd_command(cwd) .. '<cr>')
       else
-        vim.cmd 'cd %:p:h'
-        vim.cmd 'cd'
+        vim.api.nvim_set_current_dir(vim.fn.expand '%:p:h')
       end
     end, { desc = '[C]urrent [D]irectory' })
 
