@@ -160,9 +160,6 @@ o.bind("XF86AudioPlay", "Headset: 3 presses disconnect", "/home/user1/.config/om
 
 o.rebind("SUPER + SHIFT + T", "Activity", "ghostty --gtk-single-instance=false --class=org.omarchy.btop -e btop")
 
--- macOS-style Super+Tab window switcher with live previews.
-dofile(os.getenv("HOME") .. "/.config/omarchy/plugins/omarchy-switcher/hypr/switcher.lua")
-
 -- Logitech MX Keys examples:
 -- o.bind("SUPER + H", nil, "voxtype record toggle")
 -- o.bind("SUPER + PERIOD", nil, { panel = "omarchy.emojis" })
