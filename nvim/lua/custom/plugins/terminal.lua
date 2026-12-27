@@ -99,13 +99,27 @@ return {
       return 'cd -- ' .. vim.fn.shellescape(path)
     end
 
-    vim.keymap.set('n', '<A-c><A-d>', function()
-      local buffer = vim.api.nvim_get_current_buf()
-      local buffer_name = vim.api.nvim_buf_get_name(buffer)
-      local cwd = vim.fn.getcwd()
-      if vim.bo[buffer].buftype == '' and buffer_name ~= '' then
-        cwd = vim.fs.dirname(buffer_name)
+    local function buffer_cwd()
+      local tab_id = vim.api.nvim_get_current_tabpage()
+      local buffers = { vim.api.nvim_get_current_buf() }
+      for _, win in ipairs(vim.api.nvim_tabpage_list_wins(tab_id)) do
+        buffers[#buffers + 1] = vim.api.nvim_win_get_buf(win)
       end
+
+      for _, buffer in ipairs(buffers) do
+        if vim.bo[buffer].buftype == '' then
+          local name = vim.api.nvim_buf_get_name(buffer)
+          if name ~= '' then
+            return vim.fs.dirname(name)
+          end
+        end
+      end
+
+      return vim.fn.getcwd()
+    end
+
+    local function change_cwd()
+      local cwd = buffer_cwd()
       vim.api.nvim_set_current_dir(cwd)
 
       local tab_id = vim.api.nvim_get_current_tabpage()
@@ -113,13 +127,20 @@ return {
       if term and term.is_on then
         OpenTermThen(cd_command(cwd) .. '<cr>')
       end
-    end, { desc = '[C]urrent [D]irectory' })
+    end
 
-    map('t', '<A-c><A-d>', function()
-      local cwd = vim.fn.getcwd()
+    vim.keymap.set('n', '<A-c><A-d>', change_cwd, { desc = '[C]urrent [D]irectory' })
+    vim.keymap.set('n', '<A-c>d', change_cwd, { desc = '[C]urrent [D]irectory' })
+
+    local function change_terminal_cwd()
+      local cwd = buffer_cwd()
+      vim.api.nvim_set_current_dir(cwd)
       local keys = vim.api.nvim_replace_termcodes(cd_command(cwd) .. '<cr>', true, true, true)
       vim.api.nvim_feedkeys(keys, 'm', false)
-    end, { noremap = true, silent = true })
+    end
+
+    map('t', '<A-c><A-d>', change_terminal_cwd, { noremap = true, silent = true })
+    map('t', '<A-c>d', change_terminal_cwd, { noremap = true, silent = true })
 
     -- NOTE: new tab with terminal
     vim.api.nvim_create_user_command('TTerm', function()
