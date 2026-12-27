@@ -112,15 +112,6 @@ local function send_layout_shortcut_once(mods, key)
   end
 end
 
--- Keep any Super chord from being mistaken for a bare Super tap on release.
-for keycode = 1, 255 do
-  if keycode ~= 133 and keycode ~= 134 then
-    hl.bind("SUPER + code:" .. keycode, function()
-      _G.lsongWindowSwitcherGesture = true
-    end, { ignore_mods = true, non_consuming = true })
-  end
-end
-
 local function close_window_or_ghostty_tab()
   local window = hl.get_active_window()
   if window and (window.class or ""):lower() == "com.mitchellh.ghostty" then
@@ -139,6 +130,9 @@ for code, key in pairs(qwerty_shortcuts) do
 end
 
 local show_taskbar = [[bash -c 'omarchy toggle bar off; sleep 2; omarchy toggle bar on']]
+local show_menu = hl.dsp.exec_cmd("omarchy-menu toggle root")
+hl.bind("code:133", show_menu, { release = true, ignore_mods = true, non_consuming = true, description = "Omarchy menu" })
+hl.bind("code:134", show_menu, { release = true, ignore_mods = true, non_consuming = true, description = "Omarchy menu" })
 
 -- Change an existing binding. o.rebind takes the same arguments as o.bind.
 -- This example replaces the default file manager with Flea.
