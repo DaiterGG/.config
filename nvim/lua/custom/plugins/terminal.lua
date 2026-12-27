@@ -100,13 +100,18 @@ return {
     end
 
     vim.keymap.set('n', '<A-c><A-d>', function()
+      local buffer = vim.api.nvim_get_current_buf()
+      local buffer_name = vim.api.nvim_buf_get_name(buffer)
+      local cwd = vim.fn.getcwd()
+      if vim.bo[buffer].buftype == '' and buffer_name ~= '' then
+        cwd = vim.fs.dirname(buffer_name)
+      end
+      vim.api.nvim_set_current_dir(cwd)
+
       local tab_id = vim.api.nvim_get_current_tabpage()
       local term = TabTerm[tab_id]
-      if term.is_on then
-        local cwd = vim.fn.getcwd()
+      if term and term.is_on then
         OpenTermThen(cd_command(cwd) .. '<cr>')
-      else
-        vim.api.nvim_set_current_dir(vim.fn.expand '%:p:h')
       end
     end, { desc = '[C]urrent [D]irectory' })
 
