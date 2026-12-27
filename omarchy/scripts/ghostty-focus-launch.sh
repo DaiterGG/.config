@@ -50,7 +50,26 @@ PY
   )
 
   if [[ -d $working_directory ]]; then
-    ghostty_args=("--working-directory=$working_directory" "${ghostty_args[@]}")
+    command_index=-1
+    for i in "${!ghostty_args[@]}"; do
+      if [[ ${ghostty_args[i]} == -e || ${ghostty_args[i]} == -- ]]; then
+        command_index=$i
+        break
+      fi
+    done
+
+    if ((command_index >= 0)); then
+      command_args=("${ghostty_args[@]:command_index+1}")
+      ghostty_args=(
+        "${ghostty_args[@]:0:command_index}"
+        -e bash -c 'cd -- "$1" && shift && exec "$@"' bash "$working_directory"
+        "${command_args[@]}"
+      )
+    else
+      ghostty_args+=(
+        -e bash -c 'cd -- "$1" && exec "${SHELL:-/bin/bash}" -l' bash "$working_directory"
+      )
+    fi
   fi
 fi
 
