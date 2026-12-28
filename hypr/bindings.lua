@@ -131,8 +131,32 @@ end
 
 local show_taskbar = [[bash -c 'omarchy toggle bar off; sleep 2; omarchy toggle bar on']]
 local show_menu = hl.dsp.exec_cmd("omarchy-menu toggle root")
-hl.bind("code:133", show_menu, { release = true, ignore_mods = true, non_consuming = true, description = "Omarchy menu" })
-hl.bind("code:134", show_menu, { release = true, ignore_mods = true, non_consuming = true, description = "Omarchy menu" })
+_G.omarchySwitcherSuppressSuperMenuReleases = 0
+
+local function reset_super_menu_suppression()
+  _G.omarchySwitcherSuppressSuperMenuReleases = 0
+end
+
+local function show_menu_on_super_release()
+  local suppressed = tonumber(_G.omarchySwitcherSuppressSuperMenuReleases) or 0
+  if suppressed > 0 then
+    _G.omarchySwitcherSuppressSuperMenuReleases = suppressed - 1
+    hl.dispatch(hl.dsp.exec_cmd("logger -t omarchy-switcher-input -- 'source=super-key-release action=menu-suppressed-after-switcher'"))
+    return
+  end
+
+  hl.dispatch(show_menu)
+end
+
+for _, code in ipairs({ 133, 134 }) do
+  hl.bind("code:" .. code, reset_super_menu_suppression, { non_consuming = true, transparent = true })
+  hl.bind("code:" .. code, show_menu_on_super_release, {
+    release = true,
+    ignore_mods = true,
+    non_consuming = true,
+    description = "Omarchy menu",
+  })
+end
 
 -- Change an existing binding. o.rebind takes the same arguments as o.bind.
 -- This example replaces the default file manager with Flea.
