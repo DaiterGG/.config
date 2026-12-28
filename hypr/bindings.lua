@@ -131,8 +131,30 @@ end
 
 local show_taskbar = [[bash -c 'omarchy toggle bar off; sleep 2; omarchy toggle bar on']]
 local show_menu = hl.dsp.exec_cmd("omarchy-menu toggle root")
-hl.bind("code:133", show_menu, { release = true, ignore_mods = true, non_consuming = true, description = "Omarchy menu" })
-hl.bind("code:134", show_menu, { release = true, ignore_mods = true, non_consuming = true, description = "Omarchy menu" })
+_G.omarchySwitcherChordUsed = false
+
+local function reset_switcher_chord()
+  _G.omarchySwitcherChordUsed = false
+end
+
+local function show_menu_on_super_release()
+  if _G.omarchySwitcherChordUsed then
+    _G.omarchySwitcherChordUsed = false
+    return
+  end
+
+  hl.dispatch(show_menu)
+end
+
+for _, code in ipairs({ 133, 134 }) do
+  hl.bind("code:" .. code, reset_switcher_chord, { non_consuming = true, transparent = true })
+  hl.bind("code:" .. code, show_menu_on_super_release, {
+    release = true,
+    ignore_mods = true,
+    non_consuming = true,
+    description = "Omarchy menu",
+  })
+end
 
 -- Change an existing binding. o.rebind takes the same arguments as o.bind.
 -- This example replaces the default file manager with Flea.
