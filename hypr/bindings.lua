@@ -140,6 +140,7 @@ end
 local function show_menu_on_super_release()
   if _G.omarchySwitcherChordUsed then
     _G.omarchySwitcherChordUsed = false
+    hl.dispatch(hl.dsp.exec_cmd("omarchy-menu close"))
     return
   end
 
