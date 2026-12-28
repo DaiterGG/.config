@@ -120,3 +120,9 @@ if [ ! -x "$HOME/.cargo/bin/cargo" ]; then
   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
     | sh -s -- -y --default-toolchain stable
 fi
+
+# Remove the HEY web app (Omarchy default) and its mailto handler, if present.
+if [ -f "$HOME/.local/share/applications/HEY.desktop" ]; then
+  omarchy webapp remove HEY 2>/dev/null || true
+  rm -f "$HOME/.local/share/applications/HEY.desktop"
+fi
