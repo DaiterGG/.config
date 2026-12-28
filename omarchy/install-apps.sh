@@ -114,3 +114,9 @@ printf '#!/usr/bin/env bash\nexec /usr/bin/curl -4 "$@"\n' > "$claude_ipv4_bin/c
 chmod 755 "$claude_ipv4_bin/curl"
 PATH="$claude_ipv4_bin:$PATH" bash "$claude_installer"
 rm -rf "$claude_ipv4_bin" "$claude_installer"
+
+# Install Rust toolchain (rustup + cargo) non-interactively.
+if [ ! -x "$HOME/.cargo/bin/cargo" ]; then
+  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+    | sh -s -- -y --default-toolchain stable
+fi
