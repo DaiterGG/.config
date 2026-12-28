@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "user1.time-log",
+  "name": "Time Log",
+  "version": "1.0.0",
+  "author": "user1",
+  "description": "Append the current time to a local log with a hotkey.",
+  "keepLoaded": true,
+  "kinds": [
+    "service"
+  ],
+  "entryPoints": {
+    "service": "TimeLogger.qml"
+  }
+}

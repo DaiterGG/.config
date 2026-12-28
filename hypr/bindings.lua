@@ -261,6 +261,8 @@ o.rebind("switch:on:Lid Switch", nil, [[hyprctl dispatch "hl.dsp.dpms({ action =
 -- preferred PTT key; this bind makes the portal shortcut "approved" on Hyprland.
 o.bind("T", "Discord push-to-talk", hl.dsp.global("discord:discord-push-to-talk"), { non_consuming = true })
 
+o.bind("CTRL + SHIFT + RIGHT", "Log current time", hl.dsp.global("user1.time-log:append"))
+
 -- Headset gesture: three pause/play presses in one second disconnect the
 -- WH-CH710N and pause auto-reconnect. Only its AVRCP input device counts.
 local headset_pause = {

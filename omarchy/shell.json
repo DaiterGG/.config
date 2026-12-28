@@ -133,6 +133,9 @@
   "plugins": [
     {
       "id": "org.lsong.window-switcher"
+    },
+    {
+      "id": "user1.time-log"
     }
   ],
   "version": 1
