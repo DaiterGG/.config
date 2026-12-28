@@ -58,9 +58,9 @@
       ],
       "right": [
         {
-          "hidden": [],
           "id": "omarchy.tray",
-          "pinned": []
+          "pinned": [],
+          "hidden": []
         },
         {
           "id": "ilyazar.btop",
