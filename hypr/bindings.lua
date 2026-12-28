@@ -131,31 +131,120 @@ end
 
 local show_taskbar = [[bash -c 'omarchy toggle bar off; sleep 2; omarchy toggle bar on']]
 local show_menu = hl.dsp.exec_cmd("omarchy-menu toggle root")
-_G.omarchySwitcherChordUsed = false
+local switcherChordUsed = false
+local superHeld = { [133] = false, [134] = false }
+local switcherChordGeneration = 0
+local switcherCommitScheduled = false
+local heldKeys = {}
+local superTapEligible = false
 
-local function reset_switcher_chord()
-  _G.omarchySwitcherChordUsed = false
+hl.on("input.keyboard.key", function(...)
+  local code, _, state = ...
+  if state == 1 then
+    heldKeys[code] = true
+    if (superHeld[133] or superHeld[134]) and code ~= 133 and code ~= 134 then
+      superTapEligible = false
+    end
+  elseif state == 0 then
+    heldKeys[code] = nil
+  end
+end)
+
+local function reset_switcher_chord(code)
+  local wasHeld = superHeld[133] or superHeld[134]
+  superHeld[code] = true
+  if not wasHeld then
+    switcherChordUsed = false
+    switcherCommitScheduled = false
+    switcherChordGeneration = switcherChordGeneration + 1
+    superTapEligible = true
+    for heldCode, isHeld in pairs(heldKeys) do
+      if isHeld and heldCode ~= 133 and heldCode ~= 134 then
+        superTapEligible = false
+        break
+      end
+    end
+  end
 end
 
-local function show_menu_on_super_release()
-  if _G.omarchySwitcherChordUsed then
-    _G.omarchySwitcherChordUsed = false
+local function close_switcher_after_chord()
+  if not switcherChordUsed or superHeld[133] or superHeld[134] then return end
+  if switcherCommitScheduled then return end
+
+  switcherCommitScheduled = true
+  local generation = switcherChordGeneration
+  hl.timer(function()
+    if generation ~= switcherChordGeneration then return end
+    switcherCommitScheduled = false
+    if not switcherChordUsed or superHeld[133] or superHeld[134] then return end
+
+    switcherChordUsed = false
+    hl.dispatch(hl.dsp.global("org.lsong.window-switcher:commit"))
     hl.dispatch(hl.dsp.exec_cmd("omarchy-menu close"))
+  end, { timeout = 50, type = "oneshot" })
+end
+
+local function show_menu_on_super_release(code)
+  superHeld[code] = false
+  if superHeld[133] or superHeld[134] then return end
+
+  if switcherChordUsed then
+    close_switcher_after_chord()
+  elseif superTapEligible then
+    hl.dispatch(show_menu)
+  end
+  superTapEligible = false
+end
+
+local function cycle_switcher(direction)
+  if not (superHeld[133] or superHeld[134]) then
     return
   end
 
-  hl.dispatch(show_menu)
+  switcherChordUsed = true
+  hl.dispatch(hl.dsp.global("org.lsong.window-switcher:" .. direction))
 end
 
+hl.unbind("SUPER + TAB")
+hl.unbind("SUPER + SHIFT + TAB")
+hl.bind("SUPER + TAB", function() cycle_switcher("next") end, {
+  repeating = true,
+  transparent = true,
+  description = "Switcher next window",
+})
+hl.bind("SUPER + SHIFT + TAB", function() cycle_switcher("previous") end, {
+  repeating = true,
+  transparent = true,
+  description = "Switcher previous window",
+})
+
 for _, code in ipairs({ 133, 134 }) do
-  hl.bind("code:" .. code, reset_switcher_chord, { non_consuming = true, transparent = true })
-  hl.bind("code:" .. code, show_menu_on_super_release, {
+  local superCode = code
+  hl.bind("code:" .. superCode, function() reset_switcher_chord(superCode) end, {
+    ignore_mods = true,
+    non_consuming = true,
+    transparent = true,
+  })
+  hl.bind("code:" .. superCode, function() show_menu_on_super_release(superCode) end, {
     release = true,
     ignore_mods = true,
     non_consuming = true,
+    transparent = true,
     description = "Omarchy menu",
   })
 end
+
+local function finish_switcher_on_tab_release()
+  close_switcher_after_chord()
+end
+
+hl.bind("code:23", finish_switcher_on_tab_release, {
+  release = true,
+  ignore_mods = true,
+  non_consuming = true,
+  transparent = true,
+  description = "Switcher commit after Tab release",
+})
 
 -- Change an existing binding. o.rebind takes the same arguments as o.bind.
 -- This example replaces the default file manager with Flea.
