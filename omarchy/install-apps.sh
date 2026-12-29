@@ -138,3 +138,24 @@ if [ -f "$HOME/.local/share/applications/Google Contacts.desktop" ]; then
   omarchy webapp remove "Google Contacts" 2>/dev/null || true
   rm -f "$HOME/.local/share/applications/Google Contacts.desktop"
 fi
+
+# Remove the X web app (Omarchy default), if present.
+if [ -f "$HOME/.local/share/applications/X.desktop" ]; then
+  omarchy webapp remove X 2>/dev/null || true
+  rm -f "$HOME/.local/share/applications/X.desktop"
+fi
+
+# Remove the Basecamp web app (Omarchy default), if present.
+if [ -f "$HOME/.local/share/applications/Basecamp.desktop" ]; then
+  omarchy webapp remove Basecamp 2>/dev/null || true
+  rm -f "$HOME/.local/share/applications/Basecamp.desktop"
+fi
+
+# Remove the Google Maps web app (Omarchy default), if present.
+if [ -f "$HOME/.local/share/applications/Google Maps.desktop" ]; then
+  omarchy webapp remove "Google Maps" 2>/dev/null || true
+  rm -f "$HOME/.local/share/applications/Google Maps.desktop"
+fi
+
+# Remove Flowtunes (installed Arch package), if present.
+omarchy pkg drop flowtunes 2>/dev/null || true
