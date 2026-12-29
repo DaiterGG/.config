@@ -189,3 +189,6 @@ if [ -f "$HOME/.local/share/applications/Netflix.desktop" ]; then
   omarchy webapp remove Netflix 2>/dev/null || true
   rm -f "$HOME/.local/share/applications/Netflix.desktop"
 fi
+
+# Remove cliamp (installed Arch package), if present.
+omarchy pkg drop cliamp 2>/dev/null || true
