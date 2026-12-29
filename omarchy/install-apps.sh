@@ -159,3 +159,6 @@ fi
 
 # Remove Flowtunes (installed Arch package), if present.
 omarchy pkg drop flowtunes 2>/dev/null || true
+
+# Remove Fantasi (installed Arch package), if present.
+omarchy pkg drop fantasi 2>/dev/null || true
