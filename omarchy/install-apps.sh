@@ -126,3 +126,9 @@ if [ -f "$HOME/.local/share/applications/HEY.desktop" ]; then
   omarchy webapp remove HEY 2>/dev/null || true
   rm -f "$HOME/.local/share/applications/HEY.desktop"
 fi
+
+# Remove the ChatGPT web app (Omarchy default), if present.
+if [ -f "$HOME/.local/share/applications/ChatGPT.desktop" ]; then
+  omarchy webapp remove ChatGPT 2>/dev/null || true
+  rm -f "$HOME/.local/share/applications/ChatGPT.desktop"
+fi
