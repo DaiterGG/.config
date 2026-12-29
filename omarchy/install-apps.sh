@@ -132,3 +132,9 @@ if [ -f "$HOME/.local/share/applications/ChatGPT.desktop" ]; then
   omarchy webapp remove ChatGPT 2>/dev/null || true
   rm -f "$HOME/.local/share/applications/ChatGPT.desktop"
 fi
+
+# Remove the Google Contacts web app (Omarchy default), if present.
+if [ -f "$HOME/.local/share/applications/Google Contacts.desktop" ]; then
+  omarchy webapp remove "Google Contacts" 2>/dev/null || true
+  rm -f "$HOME/.local/share/applications/Google Contacts.desktop"
+fi
