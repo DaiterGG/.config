@@ -1,0 +1,11 @@
+[Unit]
+Description=Low-overhead timestamp receiver for the input latency probe
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/input-latency-recv
+Restart=always
+RestartSec=0.2
+
+[Install]
+WantedBy=default.target

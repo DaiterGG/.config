@@ -263,6 +263,18 @@ o.bind("T", "Discord push-to-talk", hl.dsp.global("discord:discord-push-to-talk"
 
 o.bind("CTRL + SHIFT + RIGHT", "Log current time", hl.dsp.global("user1.time-log:append"))
 
+-- Input latency probe: no action except timestamping receipt of the keybind
+-- through the persistent input-latency-recv FIFO. Driven by
+-- ~/.local/bin/input-latency-send; results via ~/.local/bin/input-latency-report.
+local input_latency_fifo = "/run/user/1000/input-latency-probe.fifo"
+o.bind("CTRL + SHIFT + F12", "Input latency probe", function()
+  local f = io.open(input_latency_fifo, "w")
+  if f then
+    f:write("x")
+    f:close()
+  end
+end)
+
 -- Headset gesture: three pause/play presses in one second disconnect the
 -- WH-CH710N and pause auto-reconnect. Only its AVRCP input device counts.
 local headset_pause = {
