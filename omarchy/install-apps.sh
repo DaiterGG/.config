@@ -162,3 +162,15 @@ omarchy pkg drop flowtunes 2>/dev/null || true
 
 # Remove Fantasi (installed Arch package), if present.
 omarchy pkg drop fantasi 2>/dev/null || true
+
+# Remove the Google Photos web app (Omarchy default), if present.
+if [ -f "$HOME/.local/share/applications/Google Photos.desktop" ]; then
+  omarchy webapp remove "Google Photos" 2>/dev/null || true
+  rm -f "$HOME/.local/share/applications/Google Photos.desktop"
+fi
+
+# Remove the Google Messages web app (Omarchy default), if present.
+if [ -f "$HOME/.local/share/applications/Google Messages.desktop" ]; then
+  omarchy webapp remove "Google Messages" 2>/dev/null || true
+  rm -f "$HOME/.local/share/applications/Google Messages.desktop"
+fi
