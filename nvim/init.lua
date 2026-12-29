@@ -50,12 +50,10 @@ vim.opt.mouse = {}
 vim.opt.showmode = false
 
 -- Sync clipboard between OS and Neovim.
---  Schedule the setting after `UiEnter` because it can increase startup-time.
---  Remove this option if you want your OS clipboard to remain independent.
+--  "unnamedplus" uses the + register (system clipboard, Ctrl+C/Ctrl+V);
+--  "unnamed" also mirrors yanks/deletes to the * register (primary selection).
 --  See `:help 'clipboard'`
-vim.schedule(function()
-  vim.opt.clipboard = 'unnamed'
-end)
+vim.opt.clipboard = 'unnamed,unnamedplus'
 local vkopt = { noremap = true, silent = true }
 local vk = vim.keymap
 
