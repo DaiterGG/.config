@@ -177,3 +177,15 @@ fi
 
 # Remove Pinta (installed Arch package), if present.
 omarchy pkg drop pinta 2>/dev/null || true
+
+# Remove the YouTube web app (Omarchy default), if present.
+if [ -f "$HOME/.local/share/applications/YouTube.desktop" ]; then
+  omarchy webapp remove YouTube 2>/dev/null || true
+  rm -f "$HOME/.local/share/applications/YouTube.desktop"
+fi
+
+# Remove the Netflix web app (Omarchy default), if present.
+if [ -f "$HOME/.local/share/applications/Netflix.desktop" ]; then
+  omarchy webapp remove Netflix 2>/dev/null || true
+  rm -f "$HOME/.local/share/applications/Netflix.desktop"
+fi
