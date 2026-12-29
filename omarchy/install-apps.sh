@@ -174,3 +174,6 @@ if [ -f "$HOME/.local/share/applications/Google Messages.desktop" ]; then
   omarchy webapp remove "Google Messages" 2>/dev/null || true
   rm -f "$HOME/.local/share/applications/Google Messages.desktop"
 fi
+
+# Remove Pinta (installed Arch package), if present.
+omarchy pkg drop pinta 2>/dev/null || true
