@@ -7,5 +7,6 @@
 "chat.viewProgressBadge.enabled": true,
 "chat.editing.confirmEditRequestRemoval": false,
 "explorer.confirmDelete": false,
-"chat.agentsWindowBanner.enabled": false
+"chat.agentsWindowBanner.enabled": false,
+"git.openRepositoryInParentFolders": "never"
 }

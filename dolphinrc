@@ -1,7 +1,7 @@
 MenuBar=Disabled
 
 [CompactMode]
-PreviewSize=16
+PreviewSize=96
 
 [DetailsMode]
 PreviewSize=64
