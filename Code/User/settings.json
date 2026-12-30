@@ -2,6 +2,9 @@
 "update.mode": "none",
 "editor.minimap.enabled": false,
 "chat.viewSessions.orientation": "stacked",
+"chat.contextUsage.enabled": true,
+"chat.agent.codeBlockProgress": false,
+"chat.viewProgressBadge.enabled": true,
 "chat.editing.confirmEditRequestRemoval": false,
 "explorer.confirmDelete": false,
 "chat.agentsWindowBanner.enabled": false
