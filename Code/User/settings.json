@@ -1,0 +1,8 @@
+{ "workbench.colorTheme": "Omarchy",
+"update.mode": "none",
+"editor.minimap.enabled": false,
+"chat.viewSessions.orientation": "stacked",
+"chat.editing.confirmEditRequestRemoval": false,
+"explorer.confirmDelete": false,
+"chat.agentsWindowBanner.enabled": false
+}
