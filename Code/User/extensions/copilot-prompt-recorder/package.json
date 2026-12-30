@@ -1,0 +1,39 @@
+{
+  "name": "copilot-prompt-recorder",
+  "displayName": "Local Copilot Prompt Recorder",
+  "description": "Records new GitHub Copilot chat prompts in the current workspace.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.111.0"
+  },
+  "extensionKind": [
+    "ui"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "localCopilotPromptRecorder.showOutput",
+        "title": "Copilot Prompt Recorder: Show Output"
+      }
+    ],
+    "configuration": {
+      "title": "Local Copilot Prompt Recorder",
+      "properties": {
+        "copilotPromptRecorder.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically record new Copilot chat prompts in the current workspace."
+        }
+      }
+    }
+  }
+}
