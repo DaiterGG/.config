@@ -127,7 +127,14 @@ o.rebind("SUPER + Q", "Close tab/window", close_window_or_ghostty_tab)
 for code, key in pairs(qwerty_shortcuts) do
   o.bind("MOD3 + code:" .. code, "Caps: Ctrl+" .. key, send_layout_shortcut_once("CTRL", key))
   o.bind("MOD3 + SHIFT + code:" .. code, "Caps+Shift: Ctrl+Shift+" .. key, send_layout_shortcut_once("CTRL SHIFT", key))
-  o.bind("MOD3 + SUPER + code:" .. code, "Caps+Super: Ctrl+Super+" .. key, send_layout_shortcut_once("CTRL SUPER", key))
+  if key == "Z" then
+    o.bind("MOD3 + SUPER + code:" .. code, "Zoom in", function()
+      local zoom = hl.get_config("cursor.zoom_factor") or 1
+      hl.config({ cursor = { zoom_factor = zoom + 1 } })
+    end)
+  else
+    o.bind("MOD3 + SUPER + code:" .. code, "Caps+Super: Ctrl+Super+" .. key, send_layout_shortcut_once("CTRL SUPER", key))
+  end
   o.bind("MOD3 + SUPER + SHIFT + code:" .. code, "Caps+Super+Shift: Ctrl+Super+Shift+" .. key, send_layout_shortcut_once("CTRL SUPER SHIFT", key))
 end
 
