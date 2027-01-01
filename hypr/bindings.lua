@@ -298,7 +298,7 @@ local headset_pause = {
 o.bind("XF86AudioPause", "Headset: 3 presses disconnect", "/home/user1/.config/omarchy/scripts/bluetooth-headphones-pause-gesture.sh", headset_pause)
 o.bind("XF86AudioPlay", "Headset: 3 presses disconnect", "/home/user1/.config/omarchy/scripts/bluetooth-headphones-pause-gesture.sh", headset_pause)
 
-o.rebind("SUPER + SHIFT + T", "Activity", "ghostty --gtk-single-instance=false --class=org.omarchy.btop -e btop")
+o.rebind("SUPER + SHIFT + T", "Activity", "ghostty --gtk-single-instance=false --class=org.omarchy.btop -e " .. os.getenv("HOME") .. "/.local/bin/btop")
 
 -- Logitech MX Keys examples:
 -- o.bind("SUPER + H", nil, "voxtype record toggle")

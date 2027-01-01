@@ -65,7 +65,7 @@
   "sudo-btop": {
     "icon": "󰍛",
     "label": "btop (sudo)",
-    "action": "xdg-terminal-exec sudo btop",
+    "action": "xdg-terminal-exec \"$HOME/.local/bin/btop\"",
     "description": "Run btop with elevated privileges"
   },
   "disconnect-headphones": {
