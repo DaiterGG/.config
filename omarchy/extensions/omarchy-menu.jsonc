@@ -74,13 +74,21 @@
     "action": "$HOME/.config/omarchy/scripts/bluetooth-headphones-pause.sh",
     "description": "Pause headphone auto-reconnect for one minute"
   },
-  "firefox-ghostty-combine": {
+  "firefox-combine": {
     "icon": "",
-    "label": "Combine Firefox + Ghostty",
-    "aliases": ["combine"],
-    "action": "python3 \"$HOME/.config/hypr/new-window-workspaces.py\" toggle-combine",
-    "checked": "test -f \"$HOME/.local/state/omarchy/firefox-ghostty-combine.json\"",
-    "description": "Overlay Firefox on Ghostty in workspace 1; toggle off to restore separate workspaces"
+    "label": "Firefox Combine",
+    "aliases": ["combine", "firefox combine"],
+    "action": "python3 \"$HOME/.config/hypr/new-window-workspaces.py\" toggle-firefox",
+    "checked": "python3 \"$HOME/.config/hypr/new-window-workspaces.py\" is-enabled firefox",
+    "description": "Overlay Firefox on Ghostty; toggle off to restore its original layout"
+  },
+  "vscode-combine": {
+    "icon": "󰨞",
+    "label": "VSCode Combine",
+    "aliases": ["vscode combine", "code combine"],
+    "action": "python3 \"$HOME/.config/hypr/new-window-workspaces.py\" toggle-vscode",
+    "checked": "python3 \"$HOME/.config/hypr/new-window-workspaces.py\" is-enabled vscode",
+    "description": "Show VS Code fullscreen over Ghostty; works alongside Firefox Combine"
   },
   "trigger.toggle.zapret": {
     "icon": "󰖟",
