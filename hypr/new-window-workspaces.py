@@ -326,7 +326,7 @@ def reconcile_combine_state(state, clients=None, focus_address=None, focus=True)
         target = workspace_id_for_slot(block, slot)
         move_client_to_workspace(address, target, follow=False)
         set_window_floating(address, True)
-        apply_combined_geometry(client, monitor)
+        apply_combined_geometry(client, monitor, modes)
         managed.append((role, client, monitor, target))
 
     save_combine_state(state)
@@ -362,11 +362,21 @@ def set_window_geometry(address, x, y, width, height):
     )
 
 
-def apply_combined_geometry(client, monitor):
+def apply_combined_geometry(client, monitor, modes=None):
     address = client_address(client)
     x, y, width, height = monitor_geometry(monitor)
+    role = client_role(client)
 
-    if client_class(client) in FULLSCREEN_CLASSES:
+    if role == "ghostty" and modes and modes.get("vscode", False):
+        right_gap = round(width * 0.05)
+        set_window_geometry(address, x, y, width - right_gap, height)
+    elif role == "firefox" and modes and modes.get("vscode", False):
+        left_gap = round(width * 0.05)
+        right_gap = round(width * 0.05)
+        set_window_geometry(
+            address, x + left_gap, y, width - left_gap - right_gap, height
+        )
+    elif client_class(client) in FULLSCREEN_CLASSES:
         set_window_geometry(address, x, y, width, height)
     else:
         left_gap = round(width * 0.05)
