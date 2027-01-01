@@ -132,10 +132,15 @@ for code, key in pairs(qwerty_shortcuts) do
       local zoom = hl.get_config("cursor.zoom_factor") or 1
       hl.config({ cursor = { zoom_factor = zoom + 1 } })
     end)
+    o.bind("MOD3 + ALT + SUPER + code:" .. code, "Reset zoom", function()
+      hl.config({ cursor = { zoom_factor = 1 } })
+    end)
   else
     o.bind("MOD3 + SUPER + code:" .. code, "Caps+Super: Ctrl+Super+" .. key, send_layout_shortcut_once("CTRL SUPER", key))
+    o.bind("MOD3 + ALT + SUPER + code:" .. code, "Caps+Alt+Super: Ctrl+Alt+Super+" .. key, send_layout_shortcut_once("CTRL ALT SUPER", key))
   end
   o.bind("MOD3 + SUPER + SHIFT + code:" .. code, "Caps+Super+Shift: Ctrl+Super+Shift+" .. key, send_layout_shortcut_once("CTRL SUPER SHIFT", key))
+  o.bind("MOD3 + ALT + SUPER + SHIFT + code:" .. code, "Caps+Alt+Super+Shift: Ctrl+Alt+Super+Shift+" .. key, send_layout_shortcut_once("CTRL ALT SUPER SHIFT", key))
 end
 
 local show_taskbar = [[bash -c 'omarchy toggle bar off; sleep 2; omarchy toggle bar on']]
