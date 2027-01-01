@@ -370,6 +370,9 @@ def apply_combined_geometry(client, monitor, modes=None):
     if role == "ghostty" and modes and modes.get("vscode", False):
         right_gap = round(width * 0.05)
         set_window_geometry(address, x, y, width - right_gap, height)
+    elif role == "vscode" and modes and modes.get("vscode", False):
+        left_gap = round(width * 0.05)
+        set_window_geometry(address, x + left_gap, y, width - left_gap, height)
     elif role == "firefox" and modes and modes.get("vscode", False):
         left_gap = round(width * 0.05)
         right_gap = round(width * 0.05)
