@@ -1,6 +1,6 @@
 -- Extra autostart processes.
 -- o.launch_on_start("my-service")
-o.exec_on_start("python3 ~/.config/hypr/new-window-workspaces.py")
+o.exec_on_start("systemctl --user restart new-window-workspaces.service")
 
 -- Give the workspace listener a moment to connect before the first windows
 -- appear, so their placement rules are applied. new-window-workspaces.py puts

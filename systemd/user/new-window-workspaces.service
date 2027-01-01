@@ -1,0 +1,8 @@
+[Unit]
+Description=Hyprland workspace window placement listener
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.config/hypr/new-window-workspaces.py
+Restart=on-failure
+RestartSec=1

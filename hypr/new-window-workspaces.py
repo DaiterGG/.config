@@ -439,11 +439,6 @@ def handle_openwindow(data):
         dispatch(f'hl.dsp.focus({{ window = "address:{address}" }})')
         return
 
-    if client.get("floating") is not False and not (
-        combining and app_class in PREFERRED_SLOTS
-    ):
-        return
-
     slot = PREFERRED_SLOTS.get(app_class)
     if slot is not None:
         others = [

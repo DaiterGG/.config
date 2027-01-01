@@ -2,6 +2,10 @@
 !/.gitignore
 !/hypr/
 !/omarchy/
+!/systemd/
+!/systemd/user/
+/systemd/user/*
+!/systemd/user/new-window-workspaces.service
 /hypr/*
 !/hypr/input.lua
 !/xkb/
