@@ -59,6 +59,9 @@ Item {
   // path doesn't have to shell out to bash + jq on every open.
   property string defaultMenuPath: omarchyPath + "/default/omarchy/omarchy-menu.jsonc"
   property string userMenuPath: Quickshell.env("HOME") + "/.config/omarchy/extensions/omarchy-menu.jsonc"
+  readonly property string choicePointsPath: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/omarchy/menu-points.json"
+  property var choicePoints: ({})
+  property bool choicePointsLoaded: false
   // Display language for the shipped rows. The code lives in
   // ~/.config/omarchy/language (omarchy-language owns it); a missing file
   // means English. The catalog at default/i18n/<code>/menu.json is applied
@@ -641,6 +644,19 @@ Item {
     return MenuModel.searchScore(root.items, entry, query)
   }
 
+  function recordChoice(id) {
+    if (!id || !root.choicePointsLoaded) {
+      if (!root.choicePointsLoaded) console.warn("menu points: ignored a choice before the points file loaded")
+      return
+    }
+
+    var next = ({})
+    for (var key in root.choicePoints) next[key] = root.choicePoints[key]
+    next[id] = (Number(next[id]) || 0) + 1
+    root.choicePoints = next
+    choicePointsFile.setText(JSON.stringify(next) + "\n")
+  }
+
   function displayRow(entry, detail, score, section) {
     return MenuModel.displayRow(root.items, root.itemOrder, root.checkedResults, root.disabledResults, entry, detail, score, section)
   }
@@ -783,6 +799,11 @@ Item {
 
       var searchSort = function(a, b) {
         if (a.score !== b.score) return a.score - b.score
+        if (a.score === 0) {
+          var aPoints = Number(root.choicePoints[a.itemId]) || 0
+          var bPoints = Number(root.choicePoints[b.itemId]) || 0
+          if (aPoints !== bPoints) return bPoints - aPoints
+        }
         return root.depthFor(a.itemId) - root.depthFor(b.itemId)
       }
 
@@ -950,6 +971,7 @@ Item {
     } else if (row.kind === "app") {
       var appId = row.appId
       var label = row.label
+      root.recordChoice(row.itemId)
       applySerial = requestSerial
       opened = false
       filterText = ""
@@ -1005,6 +1027,7 @@ Item {
   function applySelected(id, action) {
     if (!id) { cancel(); return }
 
+    root.recordChoice(id)
     applySerial = requestSerial
     opened = false
     filterText = ""
@@ -1353,6 +1376,43 @@ Item {
     onLoaded: { root.userMenuItems = MenuModel.keepMenuRows(root.userMenuItems, text(), false); root.userMenuSettled = true; root.rebuildItemsFromSources() }
     onLoadFailed: { root.userMenuItems = []; root.userMenuSettled = true; root.rebuildItemsFromSources() }
     onFileChanged: reload()
+  }
+
+  FileView {
+    id: choicePointsFile
+    path: root.choicePointsPath
+    blockLoading: true
+    atomicWrites: true
+    printErrors: false
+    onLoaded: {
+      try {
+        var parsed = JSON.parse(text())
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          console.warn("menu points: expected a JSON object")
+          root.choicePoints = ({})
+        } else {
+          var points = ({})
+          for (var id in parsed) {
+            var count = Number(parsed[id])
+            if (isFinite(count) && count > 0) points[id] = Math.floor(count)
+          }
+          root.choicePoints = points
+        }
+      } catch (error) {
+        console.warn("menu points: couldn't parse the points file:", error)
+        root.choicePoints = ({})
+      }
+      root.choicePointsLoaded = true
+    }
+    onLoadFailed: function(error) {
+      if (error !== FileViewError.FileNotFound)
+        console.warn("menu points: couldn't read the points file:", FileViewError.toString(error))
+      root.choicePoints = ({})
+      root.choicePointsLoaded = true
+    }
+    onSaveFailed: function(error) {
+      console.warn("menu points: couldn't save the points file:", FileViewError.toString(error))
+    }
   }
 
   // The language choice and its catalog are watched the same way, so
