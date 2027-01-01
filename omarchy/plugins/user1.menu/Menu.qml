@@ -782,7 +782,8 @@ Item {
       }
 
       var searchSort = function(a, b) {
-        return a.score - b.score
+        if (a.score !== b.score) return a.score - b.score
+        return root.depthFor(a.itemId) - root.depthFor(b.itemId)
       }
 
       searchRows.sort(searchSort)
