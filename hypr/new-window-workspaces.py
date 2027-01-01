@@ -18,6 +18,7 @@ VSCODE_CLASSES = {
     "code",
     "code-oss",
     "codium",
+    "com.microsoft.vscode",
     "com.visualstudio.code",
     "visual studio code",
     "vscodium",
