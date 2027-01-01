@@ -799,7 +799,7 @@ Item {
 
       var searchSort = function(a, b) {
         if (a.score !== b.score) return a.score - b.score
-        if (a.score === 0) {
+        if (a.score === 0 || a.score === 10 || a.score === 12) {
           var aPoints = Number(root.choicePoints[a.itemId]) || 0
           var bPoints = Number(root.choicePoints[b.itemId]) || 0
           if (aPoints !== bPoints) return bPoints - aPoints
